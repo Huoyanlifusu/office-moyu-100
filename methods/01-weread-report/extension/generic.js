@@ -82,6 +82,7 @@
 
   let cfg = { ...DEFAULTS };
   let sites = [];
+  let disabledSites = [];
   let active = false;
   let bossOpen = false;
   let bossByBlur = false;
@@ -94,9 +95,10 @@
   function loadState() {
     if (hasChromeStorage) {
       return new Promise((resolve) => {
-        chrome.storage.local.get({ ...DEFAULTS, genericSites: [] }, (got) => {
-          const { genericSites = [], ...rest } = got;
+        chrome.storage.local.get({ ...DEFAULTS, genericSites: [], genericDisabled: [] }, (got) => {
+          const { genericSites = [], genericDisabled = [], ...rest } = got;
           sites = Array.isArray(genericSites) ? genericSites.slice() : [];
+          disabledSites = Array.isArray(genericDisabled) ? genericDisabled.slice() : [];
           resolve({ ...DEFAULTS, ...rest });
         });
       });
@@ -107,8 +109,9 @@
     } catch (_) {
       /* ignore */
     }
-    const { genericSites = [], ...rest } = saved;
+    const { genericSites = [], genericDisabled = [], ...rest } = saved;
     sites = Array.isArray(genericSites) ? genericSites.slice() : [];
+    disabledSites = Array.isArray(genericDisabled) ? genericDisabled.slice() : [];
     return Promise.resolve({ ...DEFAULTS, ...rest });
   }
 
@@ -132,6 +135,26 @@
     if (extra) Object.assign(cfg, extra);
   }
 
+  function saveDisabled(next, extra) {
+    disabledSites = next.slice();
+    if (hasChromeStorage) {
+      chrome.storage.local.set({ genericDisabled: disabledSites, ...(extra || {}) });
+    } else {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+      } catch (_) {
+        /* ignore */
+      }
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({ ...saved, genericDisabled: disabledSites, ...(extra || {}) }));
+      } catch (_) {
+        /* ignore */
+      }
+    }
+    if (extra) Object.assign(cfg, extra);
+  }
+
   function watchStorage() {
     if (!hasChromeStorage || !chrome.storage.onChanged) return;
     chrome.storage.onChanged.addListener((changes, area) => {
@@ -147,9 +170,13 @@
         sites = Array.isArray(changes.genericSites.newValue) ? changes.genericSites.newValue.slice() : [];
         changed = true;
       }
+      if (changes.genericDisabled) {
+        disabledSites = Array.isArray(changes.genericDisabled.newValue) ? changes.genericDisabled.newValue.slice() : [];
+        changed = true;
+      }
       if (!changed) return;
 
-      if (active && (!cfg.enabled || (HOST && !sites.includes(HOST)))) {
+      if (active && (!cfg.enabled || (HOST && disabledSites.includes(HOST)))) {
         active = false;
         apply();
         return;
@@ -158,7 +185,8 @@
         apply();
         return;
       }
-      if (cfg.enabled && HOST && sites.includes(HOST) && render()) {
+      if (!cfg.enabled || !HOST) return;
+      if ((sites.includes(HOST) || (!disabledSites.includes(HOST) && isReadingPage() && hasReadingContent())) && render()) {
         active = true;
         apply();
       }
@@ -308,6 +336,23 @@
     return result;
   }
 
+  function isReadingPage() {
+    const title = document.title || '';
+    const url = location.href || '';
+    if (/第\s*[0-9零〇一二三四五六七八九十百千万两]+\s*[章节回卷篇]/.test(title)) return true;
+    if (/chapter\s*\d+/i.test(title)) return true;
+    if (/(小说|在线阅读|全文阅读|最新章节|章节|书库|文学)/.test(title)) return true;
+    if (/(史記|史记|漢書|汉书|后汉书|三国志|资治通鉴|二十四史|维基文库|ctext|中国哲学书电子化计划|古籍|国学)/i.test(`${title} ${url}`)) return true;
+    if (/(^|\.)(wikisource\.org|ctext\.org)$/i.test(HOST)) return true;
+    if (/(chapter|reader|novel|book-read|\/read\/|\/book\/)/i.test(location.pathname)) return true;
+    return false;
+  }
+
+  function hasReadingContent() {
+    const container = findContent();
+    return !!container && (container.innerText || '').trim().length >= 600;
+  }
+
   function render() {
     ensureDom();
     if (!document.body) return false;
@@ -389,19 +434,22 @@
   function toggleActive() {
     if (active) {
       active = false;
-      if (HOST) saveSites(sites.filter((item) => item !== HOST));
+      if (HOST) {
+        saveSites(sites.filter((item) => item !== HOST));
+        saveDisabled([...new Set([...disabledSites, HOST])]);
+      }
       apply();
       return;
     }
     if (!render()) return;
     active = true;
-    const nextExtra = cfg.enabled ? null : { enabled: true };
-    if (HOST) {
-      const nextSites = sites.includes(HOST) ? sites : [...sites, HOST];
-      saveSites(nextSites, nextExtra);
-    } else if (nextExtra) {
+    if (cfg.enabled === false) {
       cfg.enabled = true;
       if (hasChromeStorage) chrome.storage.local.set({ enabled: true });
+    }
+    if (HOST) {
+      saveSites([...new Set([...sites, HOST])]);
+      saveDisabled(disabledSites.filter((item) => item !== HOST));
     }
     apply();
   }
@@ -447,7 +495,7 @@
     window.addEventListener('blur', onBlur);
     window.addEventListener('focus', onFocus);
     setInterval(stamp, 60 * 1000);
-    if (cfg.enabled && HOST && sites.includes(HOST) && render()) {
+    if (cfg.enabled && HOST && !disabledSites.includes(HOST) && (sites.includes(HOST) || (isReadingPage() && hasReadingContent())) && render()) {
       active = true;
     }
     apply();
