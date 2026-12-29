@@ -22,13 +22,17 @@
     theme: 'light',
   });
   const STORE_KEY = 'moyu01:config';
-  const TITLE = '2026 年 Q4 项目周报 - 研发知识库';
+  const TITLE = '项目周报 - 研发知识库';
   const FAVICON =
     'data:image/svg+xml,' +
     encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
-        '<rect width="32" height="32" rx="6" fill="#2563eb"/>' +
-        '<text x="16" y="22" font-size="18" text-anchor="middle" fill="#fff" font-family="sans-serif">文</text>' +
+        '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8ef7"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>' +
+        '<rect width="32" height="32" rx="7" fill="url(#g)"/>' +
+        '<path d="M10.5 7.5h7.2L22 11.8V23a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 9 23V9a1.5 1.5 0 0 1 1.5-1.5z" fill="#ffffff"/>' +
+        '<path d="M17.7 7.5V11.8H22" fill="#cfe0ff"/>' +
+        '<rect x="12" y="15" width="8" height="1.6" rx="0.8" fill="#93b4f5"/>' +
+        '<rect x="12" y="18.5" width="5.5" height="1.6" rx="0.8" fill="#93b4f5"/>' +
         '</svg>'
     );
 
@@ -199,20 +203,28 @@
   /* ---------- 标题 / 图标 / 时间 ---------- */
 
   function setFavicon() {
-    let link = document.querySelector('link[rel~="icon"]');
-    if (!link) {
-      link = document.createElement('link');
+    const links = Array.from(document.querySelectorAll('link[rel~="icon"]'));
+    if (!links.length) {
+      const link = document.createElement('link');
       link.rel = 'icon';
       (document.head || document.documentElement).appendChild(link);
+      links.push(link);
     }
-    if (originalFavicon === null) originalFavicon = link.getAttribute('href') || '';
-    link.setAttribute('href', FAVICON);
+    if (originalFavicon === null) {
+      originalFavicon = links.map((link) => ({ link, href: link.getAttribute('href') }));
+    }
+    for (const { link } of originalFavicon) {
+      if (document.contains(link)) link.setAttribute('href', FAVICON);
+    }
   }
 
   function restoreFavicon() {
-    if (originalFavicon === null) return;
-    const link = document.querySelector('link[rel~="icon"]');
-    if (link) link.setAttribute('href', originalFavicon);
+    if (!Array.isArray(originalFavicon)) return;
+    for (const { link, href } of originalFavicon) {
+      if (!document.contains(link)) continue;
+      if (href === null) link.removeAttribute('href');
+      else link.setAttribute('href', href);
+    }
   }
 
   function setTitle() {
@@ -222,6 +234,15 @@
 
   function restoreTitle() {
     if (originalTitle) document.title = originalTitle;
+  }
+
+  function watchTitle() {
+    const title = document.querySelector('title');
+    if (!title || title.dataset.moyuWatch) return;
+    title.dataset.moyuWatch = '1';
+    new MutationObserver(() => {
+      if (active && cfg.enabled && document.title !== TITLE) document.title = TITLE;
+    }).observe(title, { childList: true, characterData: true, subtree: true });
   }
 
   function stamp() {
@@ -641,6 +662,7 @@
   async function init() {
     cfg = await loadState();
     watchStorage();
+    watchTitle();
     window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('blur', onBlur);
     window.addEventListener('focus', onFocus);

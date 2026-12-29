@@ -128,13 +128,17 @@ html.moyu01-on .moyu01-topbar {
   width: 26px;
   height: 26px;
   border-radius: 6px;
-  background: #2563eb;
+  background: linear-gradient(135deg, #4f8ef7, #2563eb);
   color: #ffffff;
-  font-size: 13px;
-  font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.moyu01-logo svg {
+  display: block;
+  width: 17px;
+  height: 17px;
 }
 
 .moyu01-brand-name {

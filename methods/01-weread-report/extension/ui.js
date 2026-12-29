@@ -38,7 +38,7 @@
     const html = `
       <div class="moyu01-topbar" id="moyu01-topbar" aria-hidden="true">
         <div class="moyu01-brand">
-          <span class="moyu01-logo">文</span>
+          <span class="moyu01-logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M10.5 7.5h7.2L22 11.8V23a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 9 23V9a1.5 1.5 0 0 1 1.5-1.5z" fill="#ffffff"/><path d="M17.7 7.5V11.8H22" fill="#cfe0ff"/><rect x="12" y="15" width="8" height="1.6" rx="0.8" fill="#93b4f5"/><rect x="12" y="18.5" width="5.5" height="1.6" rx="0.8" fill="#93b4f5"/></svg></span>
           <span class="moyu01-brand-name">研发知识库</span>
         </div>
         <div class="moyu01-crumbs">
