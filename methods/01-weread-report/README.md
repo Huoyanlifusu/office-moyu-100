@@ -52,6 +52,22 @@
 
 「已核对章节页」表示已对照该站公开章节页的结构与容器；「常见容器已内置」表示对应选择器已写进 `generic.js`，站点改版时按下面的方法补一条即可。
 
+### 试用页面
+
+下面这些章节页可直接用来验证通用模式，打开后按 `Alt+M` 即可：
+
+| 站点 | 章节页 | 预期命中的容器 |
+| --- | --- | --- |
+| 纵横小说 | <https://read.zongheng.com/chapter/1670725/111840943.html> | `.content` |
+| 晋江文学城 | <https://jjwxc.net/onebook.php?novelid=9512527&chapterid=1> | `.novelbody` |
+| QQ 阅读 | <https://book.qq.com/book-read/27326003/1> | `.chapter-content` |
+| 维基文库（史书） | <https://zh.wikisource.org/wiki/史記/卷007> | `#content`、`.mw-parser-output` |
+| 中国哲学书电子化计划（史书） | <https://ctext.org/shiji/xiang-yu-ben-ji/zh> | `#content` |
+| 番茄小说 | <https://fanqienovel.com/reader/7516118858063675929> | 兜底：页面最长文字块 |
+| 起点中文网 | <https://read.qidian.com/chapter/15cBisHRfyMvLUkaWbCIdw2/vqCcaN7IUppp4rPq4Fd4KQ2/> | 常见容器 + 兜底 |
+
+番茄小说、起点这类前端渲染站点会走「页面里文字最多的块」兜底识别；欢迎把实际效果反馈回来，方便把对应选择器直接写进 `generic.js`。
+
 ### 给新站点补一条选择器
 
 1. 打开该站的章节页，按 `F12` 选中正文；

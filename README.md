@@ -26,7 +26,7 @@
 | 01 通用模式 | 任意史书 / 小说网站 → 项目周报 | #01 扩展内置 | ✅ 已完成 |
 | 51 | 老板屏（项目进度跟踪表） | #01 内置快捷键 | ✅ 已完成 |
 
-第二层说明：[methods/01-weread-report/README.md](methods/01-weread-report/README.md)（含适用站点清单与补齐选择器的方法）
+第二层说明：[methods/01-weread-report/README.md](methods/01-weread-report/README.md)（含适用站点清单、试用链接与补齐选择器的方法）
 
 ## 上手流程
 
