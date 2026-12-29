@@ -38,6 +38,7 @@
     '#chaptercontent',
     '#chapterContent',
     '#chapter_content',
+    '#paragraph_comment_content',
     '#novelbody',
     '#mw-content-text',
     '#read-content',
@@ -69,6 +70,7 @@
   ];
 
   const NAV_WORDS = /^(上一章|上一页|上一节|下一章|下一页|下一节|目录|回目录|加入书架|加入书签|推荐本书|章节报错|报错|收藏|月票|推荐票)$/;
+  const cleanNavText = (text) => String(text || '').replace(/[\s→←▶◀»«<>＜＞›‹]/g, '');
 
   const root = document.documentElement;
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -186,7 +188,7 @@
         return;
       }
       if (!cfg.enabled || !HOST) return;
-      if ((sites.includes(HOST) || (!disabledSites.includes(HOST) && isReadingPage() && hasReadingContent())) && render()) {
+      if (canAutoActivate() && render()) {
         active = true;
         apply();
       }
@@ -327,9 +329,10 @@
     const seen = new Set();
     for (const link of document.querySelectorAll('a')) {
       if (link.closest('.moyu01-topbar, .moyu01-sidebar, .moyu01-dochead, .moyu01-statusbar, .moyu01-boss, .moyu01-generic-doc')) continue;
-      const text = (link.textContent || '').trim();
+      const text = cleanNavText(link.textContent || '');
       if (!NAV_WORDS.test(text) || seen.has(text)) continue;
-      if (!link.href) continue;
+      const rawHref = link.getAttribute('href') || '';
+      if (!rawHref || rawHref === '#' || /^javascript:/i.test(rawHref)) continue;
       seen.add(text);
       result.push({ text, href: link.href });
     }
@@ -341,16 +344,21 @@
     const url = location.href || '';
     if (/第\s*[0-9零〇一二三四五六七八九十百千万两]+\s*[章节回卷篇]/.test(title)) return true;
     if (/chapter\s*\d+/i.test(title)) return true;
-    if (/(小说|在线阅读|全文阅读|最新章节|章节|书库|文学)/.test(title)) return true;
-    if (/(史記|史记|漢書|汉书|后汉书|三国志|资治通鉴|二十四史|维基文库|ctext|中国哲学书电子化计划|古籍|国学)/i.test(`${title} ${url}`)) return true;
+    if (/(史記|史记|漢書|汉书|后汉书|三国志|资治通鉴|二十四史|维基文库|ctext|中国哲学书电子化计划|古籍|国学|古诗文)/i.test(`${title} ${url}`)) return true;
     if (/(^|\.)(wikisource\.org|ctext\.org)$/i.test(HOST)) return true;
-    if (/(chapter|reader|novel|book-read|\/read\/|\/book\/)/i.test(location.pathname)) return true;
+    if (/(?:^|\/)(book-read|chapter|read|reader|novel)(?:\/|$)/i.test(location.pathname)) return true;
+    if (/chapterid=\d+/i.test(location.search)) return true;
     return false;
   }
 
   function hasReadingContent() {
     const container = findContent();
     return !!container && (container.innerText || '').trim().length >= 600;
+  }
+
+  function canAutoActivate() {
+    if (!cfg.enabled || !HOST || disabledSites.includes(HOST)) return false;
+    return isReadingPage() && hasReadingContent();
   }
 
   function render() {
@@ -363,7 +371,7 @@
       .replace(/\r/g, '')
       .split('\n')
       .map((line) => line.trim())
-      .filter((line) => line && !NAV_WORDS.test(line));
+      .filter((line) => line && !NAV_WORDS.test(cleanNavText(line)));
     if (!lines.length) return false;
 
     const doc = document.getElementById('moyu01-generic-doc');
@@ -495,7 +503,7 @@
     window.addEventListener('blur', onBlur);
     window.addEventListener('focus', onFocus);
     setInterval(stamp, 60 * 1000);
-    if (cfg.enabled && HOST && !disabledSites.includes(HOST) && (sites.includes(HOST) || (isReadingPage() && hasReadingContent())) && render()) {
+    if (canAutoActivate() && render()) {
       active = true;
     }
     apply();

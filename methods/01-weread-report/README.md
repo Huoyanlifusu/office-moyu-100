@@ -38,7 +38,7 @@
 
 通用模式按「正文容器」识别内容：先匹配常见小说 / 史书站的容器，命中后就地重排；站点结构特殊时，脚本会退到「页面里文字最多的块」继续识别。
 
-章节页的标题包含「第 X 章」「卷」或「小说 / 在线阅读」等字样，或者 URL 包含 `/chapter/`、`/read/`、`/book/` 等结构时，页面加载后会自动进入伪装；其他页面按 `Alt+M` 手动启用。
+章节页的标题包含「第 X 章」「卷」等字样，或者 URL 包含 `/chapter/`、`/read/`、`/reader/`、`/book-read/`、`chapterid=` 等结构时，页面加载后会自动进入伪装；书目页与目录页按原页面展示，方便查看简介和点选章节。
 
 | 站点 / 类型 | 正文容器 | 适配情况 |
 | --- | --- | --- |
@@ -48,7 +48,8 @@
 | 中国哲学书电子化计划（ctext.org） | `#content` | 已核对章节页 |
 | 笔趣阁系站点 | `#content`、`#chaptercontent` | 常见容器已内置 |
 | 起点中文网 | `.read-content`、`.j_readContent` | 常见容器已内置 |
-| 晋江文学城 | `#novelbody`、`.novelbody` | 常见容器已内置 |
+| 晋江文学城 | `#paragraph_comment_content`、`#novelbody` | 已核对章节页 |
+| QQ 阅读 | `.chapter-content` | 已核对章节页 |
 | 17K 小说网 | `#readContent`、`.content` | 常见容器已内置 |
 | 一般文章页 | `article`、`main`、文字最多的块 | 通用兜底 |
 
