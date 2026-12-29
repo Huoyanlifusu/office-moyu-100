@@ -1,0 +1,157 @@
+# 方法 01 · 微信读书 → 项目周报
+
+> 给微信读书网页版套上一层「研发知识库」外壳：版心收窄成宽页边距，字号缩成小字，再配上文档站顶栏与项目周报标题；既能保留阅读的流畅感，也能让屏幕从远处看起来像一份项目周报。
+
+> 同一套扩展附带**通用模式**：在任意史书或小说阅读页按 `Alt+M`，即可套用同一套外壳；站点会被记入本地列表，下次打开自动应用。
+
+## 效果
+
+| 微信读书 · 伪装前 | 微信读书 · 伪装后 |
+| --- | --- |
+| ![before](../../docs/preview-before.png) | ![after](../../docs/preview-report.png) |
+
+通用模式（任意史书 / 小说网站）：
+
+![generic](../../docs/preview-generic.png)
+
+深色模式：
+
+![dark](../../docs/preview-dark.png)
+
+老板屏（`Alt+Q`）：
+
+![boss](../../docs/preview-boss.png)
+
+## 它做了什么
+
+| 能力 | 做法 |
+| --- | --- |
+| **文档站外壳** | 顶栏、左侧目录、周报标题、底部状态栏，由 `ui.js` 统一生成 |
+| **窄版心 → 宽页边距** | 微信读书调整 `.readerChapterContent` 宽度并派发 `resize`；通用模式直接设置正文区宽度 |
+| **小字号** | 微信读书由 `page-hook.js` 缩小 canvas 绘制字号；通用模式按 `fontScale` 设置正文 DOM 字号 |
+| **收起阅读痕迹** | 微信读书的顶栏、目录、翻页栏与 AI 面板由 `disguise.css` 收纳 |
+| **通用模式** | `generic.js` 从常见正文容器抓取文字，按行转成段落并放进文档外壳 |
+| **老板屏** | `Alt+Q` 切到「项目进度跟踪表」，再按一次返回 |
+| **主题与亮度** | 弹窗提供浅色 / 深色主题与 70%–130% 亮度滑杆 |
+
+## 原理
+
+微信读书网页版的正文画在 `<canvas>` 上，字号缩放由 `page-hook.js` 完成：
+
+- `manifest.json` 用 `"world": "MAIN"` 把 `page-hook.js` 放进页面主环境；
+- `page-hook.js` 在 `fillText` / `strokeText` 执行前按比例缩小 `ctx.font`，绘制完成后恢复原值；
+- 排版与分页按原字号计算，视觉字号变小，行尾留白略大，观感接近小字号文档；
+- 版心宽度交给 `.readerChapterContent`，配合 `window.dispatchEvent(new Event('resize'))` 触发阅读器重新分页；
+- 外壳、老板屏和快捷键集中在 `content.js` 与 `ui.js`，样式集中在 `disguise.css`。
+
+通用模式的处理流程：
+
+- `generic.js` 按 `CANDIDATE_SELECTORS` 查找正文容器，优先内部正文，跳过 header / nav / aside / footer；
+- 正文按行拆成段落，渲染进 `.moyu01-generic-doc`；
+- 站点原内容通过 `visibility` 收起，文档外壳与正文区占用整个视口；
+- 页面里的「上一章」「下一章」等链接会保留在正文末尾，阅读节奏与原站一致。
+
+## 安装
+
+1. 打开 `chrome://extensions`（Edge 对应 `edge://extensions`）；
+2. 打开右上角「开发者模式」；
+3. 点「加载已解压的扩展程序」，选择 `methods/01-weread-report/extension/`；
+4. 打开微信读书网页版阅读页（`https://weread.qq.com/web/reader/...`），打开任意一本书。
+
+适用 Chrome / Edge 111 及以上版本；`content_scripts.world: "MAIN"` 用到新版 Chromium 的能力。
+
+通用模式通过 `content_scripts` 覆盖 `http://*/*` 与 `https://*/*`；安装时 Chrome 会提示读取和更改网站数据，实际作用范围由 `Alt+M` 选定的站点决定。
+
+## 使用
+
+### 微信读书模式
+
+| 操作 | 效果 |
+| --- | --- |
+| 打开阅读页 | 自动启用伪装 |
+| `Alt+M` | 开关伪装；关闭后页面恢复原样 |
+| `Alt+Q` | 老板屏：项目进度跟踪表，再按一次关闭 |
+| `Esc` | 关闭老板屏 |
+| 扩展图标 | 打开设置面板 |
+
+### 通用模式（任意史书 / 小说网站）
+
+1. 打开目标阅读页（章节页效果最佳）；
+2. 按 `Alt+M`，扩展抓取当前页正文并套上同一份文档外壳；
+3. 当前站点记入 `genericSites`，下次打开自动应用；
+4. 再按 `Alt+M`，关闭伪装并从站点列表移除该站点；
+5. 站点结构特殊时，把正文容器选择器补进 `generic.js` 的 `CANDIDATE_SELECTORS` 即可适配。
+
+通用模式覆盖 `http/https` 页面并接收 `Alt+M` 指令，按站点启用；书籍内容全程留在浏览器本地。
+
+### 设置项
+
+| 项 | 默认 | 说明 |
+| --- | --- | --- |
+| 伪装模式 | 开 | 总开关 |
+| 版心宽度 | 760 px | 数值越小，两侧留白越宽（页边距越宽） |
+| 字号缩放 | 88% | 相对微信读书当前字号再缩放，范围 70%–105% |
+| 页面亮度 | 100% | 正文区亮度，范围 70%–130% |
+| 页面主题 | 浅色 | 浅色 / 深色自由切换，外壳、正文、老板屏一起生效 |
+| 显示文档外壳 | 开 | 顶栏 / 侧栏 / 周报标题 / 状态栏 |
+| 失焦自动老板屏 | 关 | 窗口失去焦点时自动显示老板屏 |
+
+### 微信读书自身的设置建议
+
+在阅读器里打开 `Aa`：
+
+- 主题选**浅色**，与文档站的配色保持一致；
+- 字号选默认或「小」，扩展会在当前字号基础上再缩 88%；
+- 页面宽度由扩展接管，保持默认即可；
+- 翻页方式沿用微信读书默认。
+
+## 关于 Chrome 的「强制暗黑网页」
+
+Chrome 的 `chrome://flags/#enable-force-dark` 会把网页统一反成深色。扩展在启用伪装时会临时声明 `color-scheme: only light`，让当前页面保持浅色；关闭伪装时恢复原状态。全局观感仍偏暗时，把该 flag 设为 Disabled 即可。
+
+## 限制与适配
+
+- 微信读书改版时，更新 `disguise.css` 与 `content.js` 里的选择器即可适配；
+- 通用模式依赖正文容器启发式，站点结构特殊时，在 `generic.js` 的 `CANDIDATE_SELECTORS` 里补一条选择器即可；
+- canvas 字号在绘制阶段缩小，排版按原字号，行尾留白会略大，属于预期观感；
+- 书里的大幅插画与特殊排版会削弱文档感；
+- 老板屏里的项目名、进度、日期均为演示数据；
+- 扩展适配 Chrome / Edge 111 及以上版本，其他浏览器按各自的扩展规范移植。
+
+## 本地演示 / 复现截图
+
+安装扩展前，可以直接打开本地模拟页查看效果：
+
+```bash
+# 根目录
+python3 -m http.server 8000
+# 微信读书模拟页
+http://localhost:8000/methods/01-weread-report/demo/weread-mock.html
+# 通用模式模拟页（自动按一次 Alt+M）
+http://localhost:8000/methods/01-weread-report/demo/novel-mock.html
+```
+
+- 微信读书模拟页支持 `?moyu=off`、`?boss=1`、`?theme=dark`、`?brightness=110`；
+- 重拍截图：`bash demo/screenshot.sh`（需要本机安装 Chrome）；
+- 模拟页正文取自公有领域的《史记·项羽本纪》节选，仅作演示。
+
+## 目录
+
+```text
+01-weread-report/
+├── README.md
+├── extension/
+│   ├── manifest.json
+│   ├── ui.js            # 共享的文档外壳（顶栏 / 侧栏 / 老板屏）
+│   ├── content.js       # 微信读书模式
+│   ├── page-hook.js     # MAIN world：缩小 canvas 字号
+│   ├── generic.js       # 通用模式
+│   ├── disguise.css     # 文档外壳样式
+│   ├── generic.css      # 通用模式正文样式
+│   └── popup.*          # 设置面板
+└── demo/
+    ├── weread-mock.html # 微信读书模拟页
+    ├── novel-mock.html  # 通用模式模拟页
+    ├── mock.css / mock.js / novel-mock.css
+    └── screenshot.sh    # 重拍 README 截图
+```

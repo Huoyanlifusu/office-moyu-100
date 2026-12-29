@@ -1,0 +1,147 @@
+/* 模拟微信读书网页版阅读页（仅用于本地 demo / 验证伪装效果） */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+  background: #f6f7f9;
+  color: #1f2937;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+}
+
+.wr_horizontalReader {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.wr_horizontalReader_app_content {
+  position: relative;
+  height: 100%;
+}
+
+/* --- 原装顶栏 --- */
+.readerTopBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  background: #ffffff;
+  border-bottom: 1px solid #eceef0;
+}
+
+.readerTopBar_left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.readerTopBar_home {
+  color: #e06a1b;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.readerTopBar_title {
+  color: #111827;
+  font-size: 14px;
+}
+
+.readerTopBar_link {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+/* --- 阅读区 --- */
+.readerChapterContent {
+  position: relative;
+  width: min(980px, 92vw);
+  height: calc(100vh - 132px);
+  margin: 76px auto 0;
+  background: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+}
+
+.readerChapterContent_container {
+  height: 100%;
+}
+
+.wr_canvasContainer {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wr_canvasContainer canvas {
+  display: block;
+}
+
+/* --- 右侧控制条 --- */
+.readerControls {
+  position: fixed;
+  top: 108px;
+  right: 18px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.readerControls span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #4b5563;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* --- 底部翻页栏 --- */
+.readerFooter {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  background: #ffffff;
+  border-top: 1px solid #eceef0;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.readerFooter_button {
+  cursor: pointer;
+  user-select: none;
+}
+
+.readerFooter_desc {
+  color: #9ca3af;
+  font-size: 12px;
+}

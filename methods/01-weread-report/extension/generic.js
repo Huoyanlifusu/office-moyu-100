@@ -1,0 +1,452 @@
+/*
+ * 办公摸鱼一百法 #01 · 通用模式：任意史书 / 小说网站 → 项目周报
+ *
+ * 启用：在阅读页按 Alt+M。脚本会记住这个站点，下次打开时自动套用。
+ * 关闭：再按 Alt+M，同时从记忆里移除该站点。
+ * 快捷键沿用 #01：Alt+M 开关、Alt+Q 老板屏、Esc 关闭老板屏。
+ */
+(() => {
+  'use strict';
+
+  if (window.top !== window.self) return;
+  if (location.hostname === 'weread.qq.com') return;
+
+  const HOST = location.hostname;
+  const DEFAULTS = Object.freeze({
+    enabled: true,
+    docWidth: 760,
+    fontScale: 0.88,
+    showChrome: true,
+    autoBoss: false,
+    brightness: 1,
+    theme: 'light',
+  });
+  const STORE_KEY = 'moyu01:config';
+  const TITLE = '2026 年 Q4 项目周报 - 研发知识库';
+  const FAVICON =
+    'data:image/svg+xml,' +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
+        '<rect width="32" height="32" rx="6" fill="#2563eb"/>' +
+        '<text x="16" y="22" font-size="18" text-anchor="middle" fill="#fff" font-family="sans-serif">文</text>' +
+        '</svg>'
+    );
+
+  // 常见小说 / 史书站的正文容器。站点结构特殊时，在这里补一条选择器即可。
+  const CANDIDATE_SELECTORS = [
+    '#content',
+    '#chaptercontent',
+    '#chapterContent',
+    '#chapter_content',
+    '#read-content',
+    '#readContent',
+    '#txtContent',
+    '#txtcontent',
+    '#nr1',
+    '#nr',
+    '#booktxt',
+    '#booktext',
+    '#BookText',
+    '#text',
+    '.read-content',
+    '.chapter-content',
+    '.chapter_content',
+    '.chapterContent',
+    '.article-content',
+    '.entry-content',
+    '.txt-content',
+    '.read-text',
+    '.showtxt',
+    '.book-content',
+    '.content',
+    'article',
+    'main',
+  ];
+
+  const NAV_WORDS = /^(上一章|上一页|上一节|下一章|下一页|下一节|目录|回目录|加入书架|加入书签|推荐本书|章节报错|报错|收藏|月票|推荐票)$/;
+
+  const root = document.documentElement;
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const hasChromeStorage = (() => {
+    try {
+      return typeof chrome !== 'undefined' && !!chrome.storage && !!chrome.storage.local;
+    } catch (_) {
+      return false;
+    }
+  })();
+
+  let cfg = { ...DEFAULTS };
+  let sites = [];
+  let active = false;
+  let bossOpen = false;
+  let bossByBlur = false;
+  let originalTitle = '';
+  let originalFavicon = null;
+  let schemeOriginal;
+
+  /* ---------- 存储 ---------- */
+
+  function loadState() {
+    if (hasChromeStorage) {
+      return new Promise((resolve) => {
+        chrome.storage.local.get({ ...DEFAULTS, genericSites: [] }, (got) => {
+          const { genericSites = [], ...rest } = got;
+          sites = Array.isArray(genericSites) ? genericSites.slice() : [];
+          resolve({ ...DEFAULTS, ...rest });
+        });
+      });
+    }
+    let saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    } catch (_) {
+      /* ignore */
+    }
+    const { genericSites = [], ...rest } = saved;
+    sites = Array.isArray(genericSites) ? genericSites.slice() : [];
+    return Promise.resolve({ ...DEFAULTS, ...rest });
+  }
+
+  function saveSites(next, extra) {
+    sites = next.slice();
+    if (hasChromeStorage) {
+      chrome.storage.local.set({ genericSites: sites, ...(extra || {}) });
+    } else {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+      } catch (_) {
+        /* ignore */
+      }
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({ ...saved, genericSites: sites, ...(extra || {}) }));
+      } catch (_) {
+        /* ignore */
+      }
+    }
+    if (extra) Object.assign(cfg, extra);
+  }
+
+  function watchStorage() {
+    if (!hasChromeStorage || !chrome.storage.onChanged) return;
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== 'local') return;
+      let changed = false;
+      for (const key of Object.keys(DEFAULTS)) {
+        if (changes[key]) {
+          cfg[key] = changes[key].newValue;
+          changed = true;
+        }
+      }
+      if (changes.genericSites) {
+        sites = Array.isArray(changes.genericSites.newValue) ? changes.genericSites.newValue.slice() : [];
+        changed = true;
+      }
+      if (!changed) return;
+
+      if (active && (!cfg.enabled || (HOST && !sites.includes(HOST)))) {
+        active = false;
+        apply();
+        return;
+      }
+      if (active) {
+        apply();
+        return;
+      }
+      if (cfg.enabled && HOST && sites.includes(HOST) && render()) {
+        active = true;
+        apply();
+      }
+    });
+  }
+
+  /* ---------- 标题 / 图标 / 时间 ---------- */
+
+  function setFavicon() {
+    let link = document.querySelector('link[rel~="icon"]');
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'icon';
+      (document.head || document.documentElement).appendChild(link);
+    }
+    if (originalFavicon === null) originalFavicon = link.getAttribute('href') || '';
+    link.setAttribute('href', FAVICON);
+  }
+
+  function restoreFavicon() {
+    if (originalFavicon === null) return;
+    const link = document.querySelector('link[rel~="icon"]');
+    if (link) link.setAttribute('href', originalFavicon);
+  }
+
+  function setTitle() {
+    if (!originalTitle) originalTitle = document.title;
+    document.title = TITLE;
+  }
+
+  function restoreTitle() {
+    if (originalTitle) document.title = originalTitle;
+  }
+
+  function stamp() {
+    const now = new Date();
+    const text = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    document.querySelectorAll('[data-moyu-time]').forEach((node) => {
+      node.textContent = text;
+    });
+  }
+
+  /* ---------- 让当前页不被 Chrome 的强制暗色反转 ---------- */
+
+  function setLightScheme(on) {
+    const existing = document.querySelector('meta[name="color-scheme"]');
+    if (existing) {
+      if (schemeOriginal === undefined) schemeOriginal = existing.getAttribute('content');
+      if (on) {
+        existing.setAttribute('content', 'only light');
+      } else if (schemeOriginal !== undefined) {
+        existing.setAttribute('content', schemeOriginal);
+      }
+      return;
+    }
+    let meta = document.getElementById('moyu01-color-scheme');
+    if (on) {
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.id = 'moyu01-color-scheme';
+        meta.name = 'color-scheme';
+        (document.head || document.documentElement).appendChild(meta);
+      }
+      meta.setAttribute('content', 'only light');
+    } else if (meta) {
+      meta.remove();
+    }
+  }
+
+  /* ---------- 取正文 ---------- */
+
+  function ensureDom() {
+    if (!document.body) return;
+    if (!document.getElementById('moyu01-topbar') && window.__moyu01ShellHtml) {
+      document.body.insertAdjacentHTML('beforeend', window.__moyu01ShellHtml);
+    }
+    if (!document.getElementById('moyu01-generic-doc')) {
+      const doc = document.createElement('div');
+      doc.className = 'moyu01-generic-doc';
+      doc.id = 'moyu01-generic-doc';
+      document.body.appendChild(doc);
+    }
+  }
+
+  function findContent() {
+    const candidates = [];
+    for (const selector of CANDIDATE_SELECTORS) {
+      let list;
+      try {
+        list = document.querySelectorAll(selector);
+      } catch (_) {
+        continue;
+      }
+      for (const element of list) {
+        if (element.closest('.moyu01-topbar, .moyu01-sidebar, .moyu01-dochead, .moyu01-statusbar, .moyu01-boss, .moyu01-generic-doc')) continue;
+        if (element.closest('header, nav, footer, aside')) continue;
+        const length = (element.innerText || '').trim().length;
+        if (length >= 80) candidates.push({ element, length });
+      }
+    }
+    if (!candidates.length) return null;
+    candidates.sort((a, b) => b.length - a.length);
+    let best = candidates[0].element;
+    let bestLength = candidates[0].length;
+
+    // 外层容器（main / article）往往包含标题和导航，能选到内部正文容器时优先内部。
+    let narrowed = true;
+    while (narrowed) {
+      narrowed = false;
+      for (const { element, length } of candidates) {
+        if (length < bestLength && length >= bestLength * 0.6 && best.contains(element)) {
+          best = element;
+          bestLength = length;
+          narrowed = true;
+          break;
+        }
+      }
+    }
+    return best;
+  }
+
+  function findNav() {
+    const result = [];
+    const seen = new Set();
+    for (const link of document.querySelectorAll('a')) {
+      if (link.closest('.moyu01-topbar, .moyu01-sidebar, .moyu01-dochead, .moyu01-statusbar, .moyu01-boss, .moyu01-generic-doc')) continue;
+      const text = (link.textContent || '').trim();
+      if (!NAV_WORDS.test(text) || seen.has(text)) continue;
+      if (!link.href) continue;
+      seen.add(text);
+      result.push({ text, href: link.href });
+    }
+    return result;
+  }
+
+  function render() {
+    ensureDom();
+    if (!document.body) return false;
+    const container = findContent();
+    if (!container) return false;
+
+    const lines = (container.innerText || '')
+      .replace(/\r/g, '')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line && !NAV_WORDS.test(line));
+    if (!lines.length) return false;
+
+    const doc = document.getElementById('moyu01-generic-doc');
+    if (!doc) return false;
+    doc.textContent = '';
+
+    const fragment = document.createDocumentFragment();
+    for (const line of lines) {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = line;
+      fragment.appendChild(paragraph);
+    }
+
+    const nav = findNav();
+    if (nav.length) {
+      const navBox = document.createElement('div');
+      navBox.className = 'moyu01-generic-nav';
+      for (const item of nav) {
+        const a = document.createElement('a');
+        a.textContent = item.text;
+        a.href = item.href;
+        a.rel = 'noopener';
+        navBox.appendChild(a);
+      }
+      fragment.appendChild(navBox);
+    }
+
+    doc.appendChild(fragment);
+    return true;
+  }
+
+  /* ---------- 应用状态 ---------- */
+
+  function setBoss(open) {
+    bossOpen = !!open && !!cfg.enabled && active;
+    root.classList.toggle('moyu01-boss-open', bossOpen);
+  }
+
+  function apply() {
+    const on = active && cfg.enabled;
+    root.classList.toggle('moyu01-on', on);
+    root.classList.toggle('moyu01-generic-on', on);
+    root.classList.toggle('moyu01-nochrome', !cfg.showChrome);
+    root.classList.toggle('moyu01-dark', on && cfg.theme === 'dark');
+
+    const width = clamp(Number(cfg.docWidth) || DEFAULTS.docWidth, 420, 1200);
+    root.style.setProperty('--moyu01-doc-width', `${width}px`);
+
+    const brightness = clamp(Number(cfg.brightness) || 1, 0.5, 1.5);
+    root.style.setProperty('--moyu01-brightness', String(brightness));
+
+    const fontScale = clamp(Number(cfg.fontScale) || DEFAULTS.fontScale, 0.6, 1.2);
+    root.style.setProperty('--moyu01-generic-font-size', `${(14 * (fontScale / 0.88)).toFixed(1)}px`);
+
+    setLightScheme(on);
+
+    if (on) {
+      setTitle();
+      if (document.body) ensureDom();
+      stamp();
+    } else {
+      setBoss(false);
+      restoreTitle();
+      restoreFavicon();
+    }
+  }
+
+  function toggleActive() {
+    if (active) {
+      active = false;
+      if (HOST) saveSites(sites.filter((item) => item !== HOST));
+      apply();
+      return;
+    }
+    if (!render()) return;
+    active = true;
+    const nextExtra = cfg.enabled ? null : { enabled: true };
+    if (HOST) {
+      const nextSites = sites.includes(HOST) ? sites : [...sites, HOST];
+      saveSites(nextSites, nextExtra);
+    } else if (nextExtra) {
+      cfg.enabled = true;
+      if (hasChromeStorage) chrome.storage.local.set({ enabled: true });
+    }
+    apply();
+  }
+
+  /* ---------- 快捷键 / 失焦 ---------- */
+
+  function onKeyDown(event) {
+    if (event.key === 'Escape' && bossOpen) {
+      event.preventDefault();
+      setBoss(false);
+      return;
+    }
+    if (!event.altKey || event.ctrlKey || event.metaKey) return;
+
+    if (event.code === 'KeyM') {
+      event.preventDefault();
+      event.stopPropagation();
+      toggleActive();
+    } else if (event.code === 'KeyQ') {
+      if (!active) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setBoss(!bossOpen);
+    }
+  }
+
+  function onBlur() {
+    if (!cfg.enabled || !cfg.autoBoss || !active) return;
+    bossByBlur = true;
+    setBoss(true);
+  }
+
+  function onFocus() {
+    if (!bossByBlur) return;
+    bossByBlur = false;
+    setBoss(false);
+  }
+
+  async function init() {
+    cfg = await loadState();
+    watchStorage();
+    window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    setInterval(stamp, 60 * 1000);
+    if (cfg.enabled && HOST && sites.includes(HOST) && render()) {
+      active = true;
+    }
+    apply();
+
+    // 仅用于本地 demo / 调试
+    window.Moyu01Generic = {
+      toggle: toggleActive,
+      showBoss: () => setBoss(true),
+      hideBoss: () => setBoss(false),
+      get active() {
+        return active;
+      },
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+})();

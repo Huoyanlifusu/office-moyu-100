@@ -1,0 +1,101 @@
+/* ============================================================
+ * 办公摸鱼一百法 #01 · 通用模式（任意史书 / 小说网站）
+ * 依赖 disguise.css 里的文档外壳样式。
+ * ============================================================ */
+
+/* 站点原内容退到幕后，正文区占用同一个视口 */
+html.moyu01-on.moyu01-generic-on body > *:not(.moyu01-topbar):not(.moyu01-sidebar):not(.moyu01-dochead):not(.moyu01-statusbar):not(.moyu01-boss):not(.moyu01-generic-doc) {
+  visibility: hidden !important;
+}
+
+/* 通用模式的正文区：直接使用本地 DOM 文字，排版与外壳保持一致 */
+.moyu01-generic-doc {
+  display: none;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc {
+  display: block !important;
+  position: fixed !important;
+  top: 142px !important;
+  bottom: 30px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: var(--moyu01-doc-width, 760px) !important;
+  max-width: 62vw !important;
+  box-sizing: border-box !important;
+  padding: 30px 44px 60px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  z-index: 2147482995 !important;
+  border-radius: 2px !important;
+  background: #ffffff !important;
+  color: #1f2937 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 12px 32px rgba(15, 23, 42, 0.06) !important;
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif !important;
+  font-size: var(--moyu01-generic-font-size, 14px) !important;
+  line-height: 1.85 !important;
+  letter-spacing: 0.01em !important;
+  text-align: left !important;
+  filter: brightness(var(--moyu01-brightness, 1)) !important;
+}
+
+html.moyu01-on.moyu01-generic-on.moyu01-nochrome .moyu01-generic-doc {
+  top: 32px !important;
+  bottom: 0 !important;
+}
+
+html.moyu01-on.moyu01-generic-on.moyu01-dark .moyu01-generic-doc {
+  background: #171a1f !important;
+  color: #d1d5db !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc p {
+  margin: 0 0 0.85em !important;
+  padding: 0 !important;
+  text-indent: 2em !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  color: inherit !important;
+  background: transparent !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc p:last-child {
+  margin-bottom: 0 !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-nav {
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 14px !important;
+  margin-top: 24px !important;
+  padding-top: 16px !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.08) !important;
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif !important;
+  font-size: 13px !important;
+  text-indent: 0 !important;
+}
+
+html.moyu01-on.moyu01-generic-on.moyu01-dark .moyu01-generic-nav {
+  border-top-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-nav a {
+  color: #2563eb !important;
+  text-decoration: none !important;
+}
+
+html.moyu01-on.moyu01-generic-on.moyu01-dark .moyu01-generic-nav a {
+  color: #93c5fd !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc::-webkit-scrollbar {
+  width: 10px;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: rgba(100, 116, 139, 0.35);
+  background-clip: content-box;
+}

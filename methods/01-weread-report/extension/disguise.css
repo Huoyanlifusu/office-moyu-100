@@ -1,0 +1,622 @@
+/* ============================================================
+ * 办公摸鱼一百法 #01 · 微信读书 → 项目周报
+ * 所有选择器都带 html.moyu01-on 前缀，关掉伪装时页面完全恢复原样。
+ * ============================================================ */
+
+/* 1. 页面底色：换成内网文档站常见的浅灰 */
+html.moyu01-on,
+html.moyu01-on body {
+  background: #eef1f5 !important;
+}
+
+html.moyu01-on body {
+  overflow: hidden !important;
+}
+
+/* 2. 隐藏阅读器原装 UI（书城顶栏、翻页按钮、目录、AI 面板…） */
+html.moyu01-on .readerTopBar,
+html.moyu01-on .readerFooter,
+html.moyu01-on .readerControls,
+html.moyu01-on .readerCatalog,
+html.moyu01-on .reader_float_panel,
+html.moyu01-on .readerAIChatPanel,
+html.moyu01-on .reader_float_panel_overlay_wrapper,
+html.moyu01-on .reader_flyleaf_container,
+html.moyu01-on .wr_dialog,
+html.moyu01-on .renderTargetPageInfo_header_chapterTitle {
+  display: none !important;
+}
+
+/* 3. 去掉原站底色 */
+html.moyu01-on .wr_horizontalReader,
+html.moyu01-on .wr_horizontalReader_app_content,
+html.moyu01-on .readerChapterContent_container,
+html.moyu01-on .wr_various_font_provider_wrapper,
+html.moyu01-on .renderTargetContainer,
+html.moyu01-on .readerContent,
+html.moyu01-on .readerContent .app_content {
+  background: transparent !important;
+}
+
+/* 4. 正文区：窄版心（两侧留白 → 远看像“宽页边距”的长文档） */
+html.moyu01-on .wr_horizontalReader .readerChapterContent,
+html.moyu01-on .readerChapterContent {
+  width: var(--moyu01-doc-width, 760px) !important;
+  max-width: 62vw !important;
+  height: calc(100vh - 180px) !important;
+  margin: 142px auto 0 !important;
+  border-radius: 2px !important;
+  background: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 12px 32px rgba(15, 23, 42, 0.06) !important;
+}
+
+html.moyu01-on .readerChapterContent_container {
+  height: 100% !important;
+}
+
+/* 页面亮度（扩展弹窗里调，只作用正文区，不影响外壳和老板屏） */
+html.moyu01-on .readerChapterContent {
+  filter: brightness(var(--moyu01-brightness, 1));
+}
+
+/* 5. 深色主题时的正文反相，强制回到白底黑字 */
+html.moyu01-on:not(.moyu01-dark) body:not(.wr_whiteTheme) .wr_canvasContainer canvas {
+  filter: invert(1) hue-rotate(180deg) contrast(0.92) !important;
+}
+
+/* 6. 关闭“文档外壳”时的正文位置 */
+html.moyu01-on.moyu01-nochrome .wr_horizontalReader .readerChapterContent,
+html.moyu01-on.moyu01-nochrome .readerChapterContent {
+  height: calc(100vh - 84px) !important;
+  margin-top: 42px !important;
+}
+
+/* ============================================================
+ * 文档外壳（默认隐藏，伪装开启才显示）
+ * ============================================================ */
+.moyu01-topbar,
+.moyu01-sidebar,
+.moyu01-dochead,
+.moyu01-statusbar,
+.moyu01-boss {
+  display: none;
+}
+
+html.moyu01-on .moyu01-topbar,
+html.moyu01-on .moyu01-sidebar,
+html.moyu01-on .moyu01-dochead,
+html.moyu01-on .moyu01-statusbar {
+  display: flex;
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+html.moyu01-on.moyu01-nochrome .moyu01-topbar,
+html.moyu01-on.moyu01-nochrome .moyu01-sidebar,
+html.moyu01-on.moyu01-nochrome .moyu01-dochead,
+html.moyu01-on.moyu01-nochrome .moyu01-statusbar {
+  display: none !important;
+}
+
+/* 顶部：假文档站的导航栏 */
+html.moyu01-on .moyu01-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 52px;
+  align-items: center;
+  gap: 18px;
+  padding: 0 20px;
+  z-index: 2147483000;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  color: #1f2937;
+  pointer-events: none;
+  user-select: none;
+}
+
+.moyu01-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 0 0 auto;
+}
+
+.moyu01-logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.moyu01-brand-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.moyu01-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: #6b7280;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moyu01-crumbs i {
+  font-style: normal;
+  color: #cbd5e1;
+}
+
+.moyu01-crumbs b {
+  color: #111827;
+  font-weight: 600;
+}
+
+.moyu01-topright {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.moyu01-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.moyu01-save i,
+.moyu01-status-left i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.moyu01-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #e5e7eb;
+  color: #374151;
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 左侧：假文档目录 */
+html.moyu01-on .moyu01-sidebar {
+  position: fixed;
+  top: 52px;
+  bottom: 30px;
+  left: 0;
+  width: 196px;
+  z-index: 2147482990;
+  flex-direction: column;
+  padding: 18px 14px;
+  overflow: hidden;
+  background: #f7f8fa;
+  border-right: 1px solid #e5e7eb;
+  color: #4b5563;
+  font-size: 13px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.moyu01-sb-head {
+  margin: 4px 8px 10px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #9ca3af;
+}
+
+.moyu01-nav {
+  padding: 7px 10px;
+  margin-bottom: 2px;
+  border-radius: 6px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.moyu01-nav.active {
+  background: #e8f0fe;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.moyu01-sb-sep {
+  height: 1px;
+  margin: 12px 8px;
+  background: #e5e7eb;
+}
+
+.moyu01-sb-foot {
+  margin-top: auto;
+  padding: 8px;
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+/* 正文上方：假文档标题 */
+html.moyu01-on .moyu01-dochead {
+  position: fixed;
+  top: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--moyu01-doc-width, 760px);
+  max-width: 62vw;
+  z-index: 2147483000;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.moyu01-dochead-title {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+  color: #111827;
+  letter-spacing: 0.2px;
+}
+
+.moyu01-dochead-meta {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.moyu01-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border: 1px solid #bbf7d0;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 11px;
+  font-weight: 500;
+  vertical-align: middle;
+}
+
+/* 底部状态栏 */
+html.moyu01-on .moyu01-statusbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  z-index: 2147483000;
+  background: #ffffff;
+  border-top: 1px solid #e5e7eb;
+  color: #6b7280;
+  font-size: 12px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.moyu01-status-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 1080px) {
+  html.moyu01-on .moyu01-sidebar {
+    display: none !important;
+  }
+}
+
+/* ============================================================
+ * 老板屏（Alt+Q）：项目进度跟踪表
+ * ============================================================ */
+html.moyu01-on.moyu01-boss-open .moyu01-boss {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483640;
+  overflow: hidden;
+  background: #f3f5f8;
+  color: #1f2937;
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.moyu01-boss-top {
+  flex: 0 0 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.moyu01-boss-crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.moyu01-boss-crumb i {
+  font-style: normal;
+  color: #cbd5e1;
+}
+
+.moyu01-boss-crumb b {
+  color: #111827;
+  font-weight: 600;
+}
+
+.moyu01-boss-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.moyu01-boss-av {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #e5e7eb;
+  color: #374151;
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.moyu01-boss-body {
+  flex: 1 1 auto;
+  padding: 26px 34px 18px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.moyu01-boss-title {
+  color: #111827;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.moyu01-boss-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border: 1px solid #bbf7d0;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 11px;
+  vertical-align: middle;
+}
+
+.moyu01-boss-sub {
+  margin-top: 6px;
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.moyu01-boss-chips {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0 12px;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.moyu01-boss-chips span {
+  padding: 4px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.moyu01-boss-chips span.on {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.moyu01-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+}
+
+.moyu01-table th {
+  padding: 9px 12px;
+  text-align: left;
+  font-weight: 500;
+  color: #6b7280;
+  background: #f8fafc;
+  border-top: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.moyu01-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #1f2937;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moyu01-table th:nth-child(1),
+.moyu01-table td:nth-child(1) {
+  width: 24%;
+  font-weight: 500;
+}
+
+.moyu01-table th:nth-child(2),
+.moyu01-table td:nth-child(2) {
+  width: 10%;
+}
+
+.moyu01-table th:nth-child(3),
+.moyu01-table td:nth-child(3) {
+  width: 10%;
+}
+
+.moyu01-table th:nth-child(4),
+.moyu01-table td:nth-child(4) {
+  width: 22%;
+}
+
+.moyu01-table th:nth-child(5),
+.moyu01-table td:nth-child(5) {
+  width: 10%;
+}
+
+.moyu01-table th:nth-child(6),
+.moyu01-table td:nth-child(6) {
+  width: 12%;
+}
+
+.moyu01-table td:nth-child(4) {
+  white-space: normal;
+}
+
+.moyu01-phase {
+  color: #4b5563;
+}
+
+.moyu01-progress {
+  position: relative;
+  display: inline-block;
+  width: 82px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 3px;
+  background: #e5e7eb;
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+.moyu01-progress i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: #3b82f6;
+}
+
+.moyu01-risk {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.moyu01-risk.low {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.moyu01-risk.mid {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.moyu01-risk.high {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.moyu01-boss-foot {
+  margin-top: 12px;
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+
+/* ============================================================
+ * 深色主题（扩展弹窗里切「深色」）
+ * ============================================================ */
+html.moyu01-on.moyu01-dark,
+html.moyu01-on.moyu01-dark body {
+  background: #0f1115 !important;
+}
+
+/* 微信读书正文（浅色站点）整个内容区反相，得到深色正文 */
+html.moyu01-on.moyu01-dark body.wr_whiteTheme .readerChapterContent {
+  filter: brightness(var(--moyu01-brightness, 1)) invert(1) hue-rotate(180deg) contrast(0.92);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+}
+
+html.moyu01-on.moyu01-dark body:not(.wr_whiteTheme) .readerChapterContent {
+  background: #171a1f !important;
+}
+
+html.moyu01-on.moyu01-dark .moyu01-topbar,
+html.moyu01-on.moyu01-dark .moyu01-statusbar {
+  background: #171a1f !important;
+  border-color: #262b32 !important;
+  box-shadow: none !important;
+  color: #9ca3af !important;
+}
+
+html.moyu01-on.moyu01-dark .moyu01-brand-name { color: #f3f4f6; }
+html.moyu01-on.moyu01-dark .moyu01-crumbs { color: #9ca3af; }
+html.moyu01-on.moyu01-dark .moyu01-crumbs i { color: #4b5563; }
+html.moyu01-on.moyu01-dark .moyu01-crumbs b { color: #f3f4f6; }
+html.moyu01-on.moyu01-dark .moyu01-topright { color: #9ca3af; }
+html.moyu01-on.moyu01-dark .moyu01-avatar { background: #2b313a; color: #e5e7eb; }
+
+html.moyu01-on.moyu01-dark .moyu01-sidebar {
+  background: #12151a !important;
+  border-color: #262b32 !important;
+  color: #9ca3af !important;
+}
+
+html.moyu01-on.moyu01-dark .moyu01-sb-head { color: #6b7280; }
+html.moyu01-on.moyu01-dark .moyu01-nav.active { background: #1e293b; color: #93c5fd; }
+html.moyu01-on.moyu01-dark .moyu01-sb-sep { background: #262b32; }
+html.moyu01-on.moyu01-dark .moyu01-sb-foot { color: #6b7280; }
+
+html.moyu01-on.moyu01-dark .moyu01-dochead-title { color: #f3f4f6; }
+html.moyu01-on.moyu01-dark .moyu01-dochead-meta { color: #9ca3af; }
+html.moyu01-on.moyu01-dark .moyu01-badge { background: #14361f; border-color: #1f5132; color: #86efac; }
+
+/* 老板屏也跟随深色 */
+html.moyu01-on.moyu01-dark .moyu01-boss { background: #0f1115; color: #e5e7eb; }
+html.moyu01-on.moyu01-dark .moyu01-boss-top { background: #171a1f; border-color: #262b32; color: #9ca3af; }
+html.moyu01-on.moyu01-dark .moyu01-boss-body { background: #14171b; }
+html.moyu01-on.moyu01-dark .moyu01-boss-crumb b { color: #f3f4f6; }
+html.moyu01-on.moyu01-dark .moyu01-boss-av { background: #2b313a; color: #e5e7eb; }
+html.moyu01-on.moyu01-dark .moyu01-boss-chips span { background: #171a1f; border-color: #2a2f37; color: #9ca3af; }
+html.moyu01-on.moyu01-dark .moyu01-boss-chips span.on { background: #1e293b; border-color: #1e3a5f; color: #93c5fd; }
+html.moyu01-on.moyu01-dark .moyu01-table th { background: #171a1f; color: #9ca3af; border-color: #262b32; }
+html.moyu01-on.moyu01-dark .moyu01-table td { border-color: #1f242b; color: #d1d5db; }
+html.moyu01-on.moyu01-dark .moyu01-progress { background: #2a2f37; }
+html.moyu01-on.moyu01-dark .moyu01-phase { color: #9ca3af; }

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="only light">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>摸鱼 #01 · 微信读书周报伪装</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="head">
+    <div class="logo">周</div>
+    <div>
+      <h1>摸鱼 #01</h1>
+      <p>微信读书 / 任意阅读站 → 项目周报</p>
+    </div>
+  </header>
+
+  <main>
+    <label class="switch-row">
+      <span class="switch-label">伪装模式<small>Alt + M</small></span>
+      <input type="checkbox" id="enabled">
+      <span class="sw" aria-hidden="true"></span>
+    </label>
+
+    <div class="row">
+      <label for="docWidth">版心宽度 <output id="docWidthOut">760 px</output></label>
+      <input type="range" id="docWidth" min="420" max="1100" step="20">
+    </div>
+
+    <div class="row">
+      <label for="fontScale">字号缩放 <output id="fontScaleOut">88%</output></label>
+      <input type="range" id="fontScale" min="70" max="105" step="1">
+    </div>
+
+    <div class="row">
+      <span class="row-label">页面主题</span>
+      <div class="seg" id="themeSeg">
+        <button type="button" class="seg-btn active" data-theme="light">浅色</button>
+        <button type="button" class="seg-btn" data-theme="dark">深色</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <label for="brightness">页面亮度 <output id="brightnessOut">100%</output></label>
+      <input type="range" id="brightness" min="70" max="130" step="1">
+    </div>
+
+    <label class="check-row">
+      <input type="checkbox" id="showChrome">
+      <span>显示文档外壳（顶栏 / 侧栏 / 状态栏）</span>
+    </label>
+
+    <label class="check-row">
+      <input type="checkbox" id="autoBoss">
+      <span>窗口失焦时自动显示老板屏</span>
+    </label>
+
+    <div class="tip">
+      <p><kbd>Alt</kbd>+<kbd>M</kbd> 开关伪装 · <kbd>Alt</kbd>+<kbd>Q</kbd> 老板屏 · <kbd>Esc</kbd> 关闭老板屏</p>
+      <p>微信读书阅读页自动生效；任意史书 / 小说站按 Alt+M 启用（站点会被记住）。</p>
+    </div>
+  </main>
+
+  <footer>办公摸鱼一百法 · #01</footer>
+  <script src="popup.js"></script>
+</body>
+</html>

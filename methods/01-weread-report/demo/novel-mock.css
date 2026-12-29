@@ -1,0 +1,114 @@
+/* 模拟一个常见的的小说 / 史书阅读页（仅用于本地 demo / 验证通用模式） */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: #f7f7f7;
+  color: #222;
+  font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-header {
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.site-header-inner {
+  width: min(1180px, 94vw);
+  height: 64px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.site-logo {
+  color: #b45309;
+  font-size: 22px;
+  font-weight: 700;
+  font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+
+.site-search {
+  flex: 1;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #f9fafb;
+  color: #6b7280;
+  font-size: 13px;
+  line-height: 32px;
+}
+
+.site-nav {
+  width: min(1180px, 94vw);
+  margin: 0 auto;
+  padding: 12px 0;
+  display: flex;
+  gap: 20px;
+  color: #4b5563;
+  font-size: 14px;
+  font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+
+.book-page {
+  width: min(860px, 94vw);
+  margin: 10px auto 40px;
+  padding: 30px 40px 40px;
+  background: #ffffff;
+  border: 1px solid #ebebeb;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.book-page h1 {
+  margin: 0 0 24px;
+  color: #111827;
+  font-size: 26px;
+  text-align: center;
+}
+
+#content p {
+  margin: 0 0 1em;
+  font-size: 18px;
+  line-height: 1.9;
+  text-indent: 2em;
+}
+
+.chapter-nav {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 30px;
+  padding-top: 18px;
+  border-top: 1px solid #eeeeee;
+  color: #b45309;
+  font-size: 14px;
+  font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+
+.ad-slot {
+  width: min(860px, 94vw);
+  margin: 20px auto;
+  padding: 18px;
+  border: 1px dashed #d1d5db;
+  background: #fffdf5;
+  color: #9ca3af;
+  text-align: center;
+  font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+
+.site-footer {
+  padding: 20px;
+  color: #9ca3af;
+  text-align: center;
+  font-size: 12px;
+  font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}

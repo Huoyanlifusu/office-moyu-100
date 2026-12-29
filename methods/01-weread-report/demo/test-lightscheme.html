@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="only light">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>史记 - 微信读书（模拟页面）</title>
+  <link rel="stylesheet" href="mock.css">
+  <link rel="stylesheet" href="../extension/disguise.css">
+  <!-- 主世界小钩子：缩小 canvas 上的字号 -->
+  <script src="../extension/page-hook.js"></script>
+</head>
+<body class="wr_whiteTheme">
+  <div class="wr_horizontalReader">
+    <div class="wr_horizontalReader_app_content">
+      <div class="readerTopBar">
+        <div class="readerTopBar_left">
+          <span class="readerTopBar_home">微信读书</span>
+          <span class="readerTopBar_title">史记</span>
+        </div>
+        <div class="readerTopBar_link">加入书架</div>
+      </div>
+
+      <div class="readerChapterContent_container">
+        <div class="readerChapterContent">
+          <div class="wr_canvasContainer">
+            <canvas id="bookCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="readerControls">
+        <span>目录</span>
+        <span>笔记</span>
+        <span>设置</span>
+      </div>
+
+      <div class="readerFooter">
+        <span class="readerFooter_button">上一章</span>
+        <span class="readerFooter_desc">第 1 章 / 共 12 章</span>
+        <span class="readerFooter_button">下一章</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="mock.js"></script>
+  <script>
+    // 仅用于本地 demo：
+    //   ?moyu=off  关闭伪装（对比用）
+    //   ?boss=1    自动呼叫老板屏（截图用）
+    (function () {
+      var q = new URLSearchParams(location.search);
+      try {
+        if (q.get('moyu') === 'off') {
+          localStorage.setItem('moyu01:config', JSON.stringify({ enabled: false }));
+        } else {
+          localStorage.removeItem('moyu01:config');
+        }
+      } catch (_) { /* file:// 可能禁用 localStorage */ }
+      if (q.get('boss') === '1') {
+        window.addEventListener('load', function () {
+          setTimeout(function () {
+            window.dispatchEvent(
+              new KeyboardEvent('keydown', { altKey: true, code: 'KeyQ', key: 'q', bubbles: true })
+            );
+          }, 600);
+        });
+      }
+    })();
+  </script>
+  <script src="../extension/content.js"></script>
+</body>
+</html>
