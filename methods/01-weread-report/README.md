@@ -34,6 +34,32 @@
 | **老板屏** | `Alt+Q` 切到「项目进度跟踪表」，再按一次返回 |
 | **主题与亮度** | 弹窗提供浅色 / 深色主题与 70%–130% 亮度滑杆 |
 
+## 适用站点
+
+通用模式按「正文容器」识别内容：先匹配常见小说 / 史书站的容器，命中后就地重排；站点结构特殊时，脚本会退到「页面里文字最多的块」继续识别。
+
+| 站点 / 类型 | 正文容器 | 适配情况 |
+| --- | --- | --- |
+| 微信读书 | canvas（原生适配） | 已验证 |
+| 纵横小说（read.zongheng.com） | `.content` | 已核对章节页 |
+| 维基文库（zh.wikisource.org） | `#content`、`.mw-parser-output` | 已核对章节页 |
+| 中国哲学书电子化计划（ctext.org） | `#content` | 已核对章节页 |
+| 笔趣阁系站点 | `#content`、`#chaptercontent` | 常见容器已内置 |
+| 起点中文网 | `.read-content`、`.j_readContent` | 常见容器已内置 |
+| 晋江文学城 | `#novelbody`、`.novelbody` | 常见容器已内置 |
+| 17K 小说网 | `#readContent`、`.content` | 常见容器已内置 |
+| 一般文章页 | `article`、`main`、文字最多的块 | 通用兜底 |
+
+「已核对章节页」表示已对照该站公开章节页的结构与容器；「常见容器已内置」表示对应选择器已写进 `generic.js`，站点改版时按下面的方法补一条即可。
+
+### 给新站点补一条选择器
+
+1. 打开该站的章节页，按 `F12` 选中正文；
+2. 记下正文区域的 `id` 或 `class`（例如 `#content`、`.novelbody`）；
+3. 把它加到 `generic.js` 顶部的 `CANDIDATE_SELECTORS`；
+4. 到 `chrome://extensions` 刷新扩展，回到章节页按 `Alt+M`；
+5. 该站点写入 `genericSites`，之后再打开会自动套用。
+
 ## 原理
 
 微信读书网页版的正文画在 `<canvas>` 上，字号缩放由 `page-hook.js` 完成：

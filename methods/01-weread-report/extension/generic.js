@@ -38,6 +38,8 @@
     '#chaptercontent',
     '#chapterContent',
     '#chapter_content',
+    '#novelbody',
+    '#mw-content-text',
     '#read-content',
     '#readContent',
     '#txtContent',
@@ -52,6 +54,9 @@
     '.chapter-content',
     '.chapter_content',
     '.chapterContent',
+    '.novelbody',
+    '.mw-parser-output',
+    '.j_readContent',
     '.article-content',
     '.entry-content',
     '.txt-content',
@@ -238,9 +243,9 @@
     }
   }
 
-  function findContent() {
+  function collectCandidates(selectorList) {
     const candidates = [];
-    for (const selector of CANDIDATE_SELECTORS) {
+    for (const selector of selectorList) {
       let list;
       try {
         list = document.querySelectorAll(selector);
@@ -254,12 +259,16 @@
         if (length >= 80) candidates.push({ element, length });
       }
     }
+    return candidates;
+  }
+
+  function chooseInnermost(candidates) {
     if (!candidates.length) return null;
     candidates.sort((a, b) => b.length - a.length);
     let best = candidates[0].element;
     let bestLength = candidates[0].length;
 
-    // 外层容器（main / article）往往包含标题和导航，能选到内部正文容器时优先内部。
+    // 外层容器（main / article）通常还包含标题和导航，能找到内部正文时优先内部。
     let narrowed = true;
     while (narrowed) {
       narrowed = false;
@@ -272,7 +281,17 @@
         }
       }
     }
-    return best;
+    return { element: best, length: bestLength };
+  }
+
+  function findContent() {
+    const named = chooseInnermost(collectCandidates(CANDIDATE_SELECTORS));
+    if (named && named.length >= 300) return named.element;
+
+    // 站点没有命中常见选择器时，再从 div / article / section / td 里找文字最多的块。
+    const fallback = chooseInnermost(collectCandidates(['div', 'article', 'section', 'td']));
+    if (fallback && (!named || fallback.length > named.length)) return fallback.element;
+    return named ? named.element : null;
   }
 
   function findNav() {
