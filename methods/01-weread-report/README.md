@@ -38,7 +38,7 @@
 
 通用模式按「正文容器」识别内容：先匹配常见小说 / 史书站的容器，命中后就地重排；站点结构特殊时，脚本会退到「页面里文字最多的块」继续识别。
 
-章节页的标题包含「第 X 章」「卷」等字样，或者 URL 包含 `/chapter/`、`/read/`、`/reader/`、`/book-read/`、`chapterid=` 等结构时，页面加载后会自动进入伪装；书目页与目录页按原页面展示，方便查看简介和点选章节。
+章节页的标题包含「第 X 章」「卷」等字样，或者 URL 包含 `/chapter/`、`/read/`、`/reader/`、`/book-read/`、`chapterid=` 等结构时，页面加载后会自动进入伪装；前端渲染的页面会在加载后继续重试识别。书目页与目录页按原页面展示，方便查看简介和点选章节；站点安全检查页（例如 Cloudflare 验证）也保持原样，验证通过后刷新即可自动识别。
 
 | 站点 / 类型 | 正文容器 | 适配情况 |
 | --- | --- | --- |
@@ -47,26 +47,28 @@
 | 维基文库（zh.wikisource.org） | `#content`、`.mw-parser-output` | 已核对章节页 |
 | 中国哲学书电子化计划（ctext.org） | `#content` | 已核对章节页 |
 | 笔趣阁系站点 | `#content`、`#chaptercontent` | 常见容器已内置 |
-| 起点中文网 | `.read-content`、`.j_readContent` | 常见容器已内置 |
+| 起点中文网 | `.read-content`、`.j_readContent` | 已核对章节页 |
 | 晋江文学城 | `#paragraph_comment_content`、`#novelbody` | 已核对章节页 |
 | QQ 阅读 | `.chapter-content` | 已核对章节页 |
 | 17K 小说网 | `#readContent`、`.content` | 常见容器已内置 |
+| SF 轻小说 | `.read-content`、正文最长块 | 已核对章节页 |
+| 番茄小说 | `.muye-reader-content` | 已核对章节页（沿用站点字体） |
 | 一般文章页 | `article`、`main`、文字最多的块 | 通用兜底 |
 
 「已核对章节页」表示已对照该站公开章节页的结构与容器；「常见容器已内置」表示对应选择器已写进 `generic.js`，站点改版时按下面的方法补一条即可。
 
 ### 试用页面
 
-下面这些章节页可直接用来验证通用模式，打开后按 `Alt+M` 即可：
+下面这些章节页可直接用来验证通用模式；打开后会自动识别，`Alt+M` 可以关闭。
 
 | 站点 | 章节页 | 预期命中的容器 |
 | --- | --- | --- |
 | 纵横小说 | <https://read.zongheng.com/chapter/1670725/111840943.html> | `.content` |
-| 晋江文学城 | <https://jjwxc.net/onebook.php?novelid=9512527&chapterid=1> | `.novelbody` |
+| 晋江文学城 | <https://www.jjwxc.net/onebook.php?novelid=9512527&chapterid=1> | `#paragraph_comment_content` |
 | QQ 阅读 | <https://book.qq.com/book-read/27326003/1> | `.chapter-content` |
 | 维基文库（史书） | <https://zh.wikisource.org/wiki/史記/卷007> | `#content`、`.mw-parser-output` |
 | 中国哲学书电子化计划（史书） | <https://ctext.org/shiji/xiang-yu-ben-ji/zh> | `#content` |
-| 番茄小说 | <https://fanqienovel.com/reader/7516118858063675929> | 兜底：页面最长文字块 |
+| 番茄小说 | <https://fanqienovel.com/reader/7516118858063675929> | `.muye-reader-content` |
 | 起点中文网 | <https://read.qidian.com/chapter/15cBisHRfyMvLUkaWbCIdw2/vqCcaN7IUppp4rPq4Fd4KQ2/> | 常见容器 + 兜底 |
 
 番茄小说、起点这类前端渲染站点会走「页面里文字最多的块」兜底识别；欢迎把实际效果反馈回来，方便把对应选择器直接写进 `generic.js`。

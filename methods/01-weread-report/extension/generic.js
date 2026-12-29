@@ -64,12 +64,13 @@
     '.read-text',
     '.showtxt',
     '.book-content',
+    '.muye-reader-content',
     '.content',
     'article',
     'main',
   ];
 
-  const NAV_WORDS = /^(上一章|上一页|上一节|下一章|下一页|下一节|目录|回目录|加入书架|加入书签|推荐本书|章节报错|报错|收藏|月票|推荐票)$/;
+  const NAV_WORDS = /^(上一章|下一章|上一页|下一页|上一頁|下一頁|上一节|下一节|上一節|下一節|上一回|下一回|上一卷|下一卷|前一章|后一章|前一卷|后一卷|前卷|后卷|目录|目錄|回目录|回目錄|加入书架|加入书架|加入书签|加入書籤|推荐本书|章节报错|报错|收藏|月票|推荐票)$/;
   const cleanNavText = (text) => String(text || '').replace(/[\s→←▶◀»«<>＜＞›‹]/g, '');
 
   const root = document.documentElement;
@@ -273,6 +274,49 @@
     }
   }
 
+  const BLOCK_TAGS = new Set(['P', 'DIV', 'SECTION', 'ARTICLE', 'LI', 'UL', 'OL', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'TR', 'TABLE', 'BLOCKQUOTE', 'PRE', 'FIGURE', 'FIGCAPTION']);
+  const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'FORM', 'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'NAV', 'HEADER', 'FOOTER', 'ASIDE', 'SVG', 'CANVAS', 'IFRAME']);
+  const SKIP_CLASS = /(?:^|\s)(review-count|mw-editsection|mw-jump-link|mw-references-wrap|catlinks|printfooter|noprint|toolbar|chapter-nav|read-nav|bottem|bookmark|recommend|ad|ads|advert)(?:\s|$)/i;
+
+  function shouldSkip(element) {
+    if (SKIP_TAGS.has(element.tagName)) return true;
+    if (element.getAttribute && element.getAttribute('role') === 'navigation') return true;
+    const className = typeof element.className === 'string' ? element.className : '';
+    if (className && SKIP_CLASS.test(className)) return true;
+    const id = element.id || '';
+    if (id && SKIP_CLASS.test(id)) return true;
+    return false;
+  }
+
+  function collectText(node, parts) {
+    if (node.nodeType === 3) {
+      parts.push(node.nodeValue || '');
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    const element = node;
+    if (shouldSkip(element)) return;
+    if (element.tagName === 'BR') {
+      parts.push('\n');
+      return;
+    }
+    const block = BLOCK_TAGS.has(element.tagName);
+    if (block) parts.push('\n');
+    for (const child of element.childNodes) collectText(child, parts);
+    if (block) parts.push('\n');
+  }
+
+  function getTextLines(container) {
+    const parts = [];
+    collectText(container, parts);
+    return parts
+      .join('')
+      .replace(/\r/g, '')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line && !NAV_WORDS.test(cleanNavText(line)));
+  }
+
   function collectCandidates(selectorList) {
     const candidates = [];
     for (const selector of selectorList) {
@@ -327,14 +371,19 @@
   function findNav() {
     const result = [];
     const seen = new Set();
-    for (const link of document.querySelectorAll('a')) {
-      if (link.closest('.moyu01-topbar, .moyu01-sidebar, .moyu01-dochead, .moyu01-statusbar, .moyu01-boss, .moyu01-generic-doc')) continue;
-      const text = cleanNavText(link.textContent || '');
+    for (const element of document.querySelectorAll('a, button, [role="button"], [onclick]')) {
+      if (element.closest('.moyu01-topbar, .moyu01-sidebar, .moyu01-dochead, .moyu01-statusbar, .moyu01-boss, .moyu01-generic-doc')) continue;
+      const text = cleanNavText(element.textContent || '');
       if (!NAV_WORDS.test(text) || seen.has(text)) continue;
-      const rawHref = link.getAttribute('href') || '';
-      if (!rawHref || rawHref === '#' || /^javascript:/i.test(rawHref)) continue;
-      seen.add(text);
-      result.push({ text, href: link.href });
+      if (element.tagName === 'A') {
+        const rawHref = element.getAttribute('href') || '';
+        if (!rawHref || rawHref === '#' || /^javascript:/i.test(rawHref)) continue;
+        seen.add(text);
+        result.push({ text, href: element.href });
+      } else if (!element.disabled) {
+        seen.add(text);
+        result.push({ text, click: element });
+      }
     }
     return result;
   }
@@ -353,11 +402,18 @@
 
   function hasReadingContent() {
     const container = findContent();
-    return !!container && (container.innerText || '').trim().length >= 600;
+    if (!container) return false;
+    return getTextLines(container).join('').length >= 600;
+  }
+
+  function isChallengePage() {
+    const body = document.body ? (document.body.innerText || '').slice(0, 2000) : '';
+    return /Checking the security of your connection|Attention researchers|Just a moment|Checking your browser|安全验证|访问验证/.test(`${document.title || ''} ${body}`);
   }
 
   function canAutoActivate() {
     if (!cfg.enabled || !HOST || disabledSites.includes(HOST)) return false;
+    if (isChallengePage()) return false;
     return isReadingPage() && hasReadingContent();
   }
 
@@ -367,16 +423,20 @@
     const container = findContent();
     if (!container) return false;
 
-    const lines = (container.innerText || '')
-      .replace(/\r/g, '')
-      .split('\n')
-      .map((line) => line.trim())
-      .filter((line) => line && !NAV_WORDS.test(cleanNavText(line)));
+    const lines = getTextLines(container);
     if (!lines.length) return false;
 
     const doc = document.getElementById('moyu01-generic-doc');
     if (!doc) return false;
     doc.textContent = '';
+
+    // 番茄小说等站点用自定义字体显示乱码占位符，沿用正文容器的字体即可正确显示。
+    if (lines.some((line) => /[\uE000-\uF8FF]/.test(line))) {
+      const family = getComputedStyle(container).fontFamily;
+      if (family) doc.style.setProperty('font-family', family, 'important');
+    } else {
+      doc.style.removeProperty('font-family');
+    }
 
     const fragment = document.createDocumentFragment();
     for (const line of lines) {
@@ -392,8 +452,20 @@
       for (const item of nav) {
         const a = document.createElement('a');
         a.textContent = item.text;
-        a.href = item.href;
-        a.rel = 'noopener';
+        if (item.href) {
+          a.href = item.href;
+          a.rel = 'noopener';
+        } else if (item.click) {
+          a.href = '#';
+          a.addEventListener('click', (event) => {
+            event.preventDefault();
+            try {
+              item.click.click();
+            } catch (_) {
+              /* ignore */
+            }
+          });
+        }
         navBox.appendChild(a);
       }
       fragment.appendChild(navBox);
@@ -496,6 +568,23 @@
     setBoss(false);
   }
 
+  function startAutoRetry() {
+    if (active || !cfg.enabled) return;
+    let attempts = 0;
+    const timer = setInterval(() => {
+      attempts += 1;
+      if (active || !cfg.enabled || attempts > 15) {
+        clearInterval(timer);
+        return;
+      }
+      if (canAutoActivate() && render()) {
+        active = true;
+        apply();
+        clearInterval(timer);
+      }
+    }, 1000);
+  }
+
   async function init() {
     cfg = await loadState();
     watchStorage();
@@ -507,6 +596,7 @@
       active = true;
     }
     apply();
+    if (!active) startAutoRetry();
 
     // 仅用于本地 demo / 调试
     window.Moyu01Generic = {
