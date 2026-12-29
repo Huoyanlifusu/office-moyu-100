@@ -229,7 +229,7 @@
 
   function setTitle() {
     if (!originalTitle) originalTitle = document.title;
-    document.title = TITLE;
+    document.title = window.__moyu01PageTitle || TITLE;
   }
 
   function restoreTitle() {
@@ -241,7 +241,8 @@
     if (!title || title.dataset.moyuWatch) return;
     title.dataset.moyuWatch = '1';
     new MutationObserver(() => {
-      if (active && cfg.enabled && document.title !== TITLE) document.title = TITLE;
+      const target = window.__moyu01PageTitle || TITLE;
+      if (active && cfg.enabled && document.title !== target) document.title = target;
     }).observe(title, { childList: true, characterData: true, subtree: true });
   }
 
@@ -293,6 +294,7 @@
       doc.id = 'moyu01-generic-doc';
       document.body.appendChild(doc);
     }
+    if (window.__moyu01Pages) window.__moyu01Pages.init();
   }
 
   const BLOCK_TAGS = new Set(['P', 'DIV', 'SECTION', 'ARTICLE', 'LI', 'UL', 'OL', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'TR', 'TABLE', 'BLOCKQUOTE', 'PRE', 'FIGURE', 'FIGCAPTION']);

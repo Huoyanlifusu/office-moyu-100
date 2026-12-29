@@ -41,7 +41,7 @@
           <span class="moyu01-logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M10.5 7.5h7.2L22 11.8V23a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 9 23V9a1.5 1.5 0 0 1 1.5-1.5z" fill="#ffffff"/><path d="M17.7 7.5V11.8H22" fill="#cfe0ff"/><rect x="12" y="15" width="8" height="1.6" rx="0.8" fill="#93b4f5"/><rect x="12" y="18.5" width="5.5" height="1.6" rx="0.8" fill="#93b4f5"/></svg></span>
           <span class="moyu01-brand-name">研发知识库</span>
         </div>
-        <div class="moyu01-crumbs">
+        <div class="moyu01-crumbs" id="moyu01-crumbs">
           <span>项目文档</span><i>/</i><span>2026 Q4</span><i>/</i><b>项目周报</b>
         </div>
         <div class="moyu01-search">
@@ -59,26 +59,28 @@
 
       <aside class="moyu01-sidebar" id="moyu01-sidebar" aria-hidden="true">
         <div class="moyu01-sb-head">文档空间</div>
-        <div class="moyu01-nav active">项目周报</div>
-        <div class="moyu01-nav">需求评审</div>
-        <div class="moyu01-nav">技术方案</div>
-        <div class="moyu01-nav">会议纪要</div>
-        <div class="moyu01-nav">版本计划</div>
-        <div class="moyu01-nav">问题跟踪</div>
-        <div class="moyu01-nav">值班记录</div>
+        <div class="moyu01-nav active" data-page="weekly" role="button" tabindex="0">项目周报</div>
+        <div class="moyu01-nav" data-page="review" role="button" tabindex="0">需求评审</div>
+        <div class="moyu01-nav" data-page="tech" role="button" tabindex="0">技术方案</div>
+        <div class="moyu01-nav" data-page="meeting" role="button" tabindex="0">会议纪要</div>
+        <div class="moyu01-nav" data-page="version" role="button" tabindex="0">版本计划</div>
+        <div class="moyu01-nav" data-page="issues" role="button" tabindex="0">问题跟踪</div>
+        <div class="moyu01-nav" data-page="duty" role="button" tabindex="0">值班记录</div>
         <div class="moyu01-sb-sep"></div>
         <div class="moyu01-sb-head">项目空间</div>
-        <div class="moyu01-nav">平台 BSP</div>
-        <div class="moyu01-nav">车载 AI Box</div>
-        <div class="moyu01-nav">机器人 SDK</div>
-        <div class="moyu01-nav">端侧大模型</div>
-        <div class="moyu01-sb-foot">归档 · 回收站</div>
+        <div class="moyu01-nav" data-page="bsp" role="button" tabindex="0">平台 BSP</div>
+        <div class="moyu01-nav" data-page="aibox" role="button" tabindex="0">车载 AI Box</div>
+        <div class="moyu01-nav" data-page="robot" role="button" tabindex="0">机器人 SDK</div>
+        <div class="moyu01-nav" data-page="edge" role="button" tabindex="0">端侧大模型</div>
+        <div class="moyu01-sb-foot" data-page="archive" role="button" tabindex="0">归档 · 回收站</div>
       </aside>
 
       <div class="moyu01-dochead" id="moyu01-dochead" aria-hidden="true">
-        <div class="moyu01-dochead-title">2026 年 Q4 项目周报 <span class="moyu01-badge">进行中</span></div>
-        <div class="moyu01-dochead-meta">项目组 · 第 52 周 · 更新于 2026-12-26 · 阅读 87</div>
+        <div class="moyu01-dochead-title"><span id="moyu01-dochead-title-text">2026 年 Q4 项目周报</span> <span class="moyu01-badge" id="moyu01-dochead-badge">进行中</span></div>
+        <div class="moyu01-dochead-meta" id="moyu01-dochead-meta">项目组 · 第 52 周 · 更新于 2026-12-26 · 阅读 87</div>
       </div>
+
+      <div class="moyu01-fake-page" id="moyu01-fake-page" aria-hidden="true"></div>
 
       <div class="moyu01-statusbar" id="moyu01-statusbar" aria-hidden="true">
         <span class="moyu01-status-left"><i></i>云端已保存 <span data-moyu-time>--:--</span></span>

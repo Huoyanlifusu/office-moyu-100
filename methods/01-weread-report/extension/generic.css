@@ -4,7 +4,7 @@
  * ============================================================ */
 
 /* 站点原内容退到幕后，正文区占用同一个视口 */
-html.moyu01-on.moyu01-generic-on body > *:not(.moyu01-topbar):not(.moyu01-sidebar):not(.moyu01-dochead):not(.moyu01-statusbar):not(.moyu01-boss):not(.moyu01-generic-doc) {
+html.moyu01-on.moyu01-generic-on body > *:not(.moyu01-topbar):not(.moyu01-sidebar):not(.moyu01-dochead):not(.moyu01-statusbar):not(.moyu01-boss):not(.moyu01-generic-doc):not(.moyu01-fake-page):not(.moyu01-search-panel) {
   visibility: hidden !important;
 }
 
@@ -37,6 +37,10 @@ html.moyu01-on.moyu01-generic-on .moyu01-generic-doc {
   letter-spacing: 0.01em !important;
   text-align: left !important;
   filter: brightness(var(--moyu01-brightness, 1)) !important;
+}
+
+html.moyu01-on.moyu01-generic-on.moyu01-fake-view .moyu01-generic-doc {
+  visibility: hidden !important;
 }
 
 html.moyu01-on.moyu01-generic-on.moyu01-nochrome .moyu01-generic-doc {

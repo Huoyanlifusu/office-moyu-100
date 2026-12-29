@@ -117,6 +117,7 @@
     if (window.__moyu01ShellHtml) {
       document.body.insertAdjacentHTML('beforeend', window.__moyu01ShellHtml);
     }
+    if (window.__moyu01Pages) window.__moyu01Pages.init();
   }
 
   /* ---------- 文档搜索（微信读书书名搜索） ---------- */
@@ -268,7 +269,8 @@
     if (!title || title.dataset.moyuWatch) return;
     title.dataset.moyuWatch = '1';
     new MutationObserver(() => {
-      if (cfg.enabled && document.title !== TITLE) document.title = TITLE;
+      const target = window.__moyu01PageTitle || TITLE;
+      if (cfg.enabled && document.title !== target) document.title = target;
     }).observe(title, { childList: true, characterData: true, subtree: true });
   }
 
@@ -353,7 +355,7 @@
       restoreFavicon();
     } else {
       if (!originalTitle) originalTitle = document.title;
-      document.title = TITLE;
+      document.title = window.__moyu01PageTitle || TITLE;
       setFavicon();
       stamp();
     }
@@ -409,6 +411,7 @@
     watchStorage();
     watchTitle();
     window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('moyu01:pagechange', closeSearch);
     window.addEventListener('blur', onBlur);
     window.addEventListener('focus', onFocus);
     setInterval(stamp, 60 * 1000);
