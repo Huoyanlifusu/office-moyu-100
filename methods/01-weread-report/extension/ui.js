@@ -44,6 +44,12 @@
         <div class="moyu01-crumbs">
           <span>项目文档</span><i>/</i><span>2026 Q4</span><i>/</i><b>项目周报</b>
         </div>
+        <div class="moyu01-search">
+          <span class="moyu01-search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.4-3.4"></path></svg>
+          </span>
+          <input id="moyu01-search-input" type="search" placeholder="搜索文档、项目或成员" autocomplete="off" spellcheck="false" aria-label="搜索文档">
+        </div>
         <div class="moyu01-topright">
           <span class="moyu01-save"><i></i>已保存 <span data-moyu-time>--:--</span></span>
           <span class="moyu01-avatar">P</span>

@@ -69,9 +69,17 @@
 | 维基文库（史书） | <https://zh.wikisource.org/wiki/史記/卷007> | `#content`、`.mw-parser-output` |
 | 中国哲学书电子化计划（史书） | <https://ctext.org/shiji/xiang-yu-ben-ji/zh> | `#content` |
 | 番茄小说 | <https://fanqienovel.com/reader/7516118858063675929> | `.muye-reader-content` |
-| 起点中文网 | <https://read.qidian.com/chapter/15cBisHRfyMvLUkaWbCIdw2/vqCcaN7IUppp4rPq4Fd4KQ2/> | 常见容器 + 兜底 |
+| 起点中文网 | <https://read.qidian.com/chapter/15cBisHRfyMvLUkaWbCIdw2/vqCcaN7IUppp4rPq4Fd4KQ2/> | `.read-content` |
 
-番茄小说、起点这类前端渲染站点会走「页面里文字最多的块」兜底识别；欢迎把实际效果反馈回来，方便把对应选择器直接写进 `generic.js`。
+番茄小说使用站点自定义字体，通用模式会沿用正文容器字体；起点使用 `.read-content`。前端渲染页面会在加载后继续重试识别，欢迎把实际效果反馈回来。
+
+### 搜索栏
+
+- **微信读书模式**：顶栏搜索框输入书名回车，结果直接显示在当前伪装页面里，点击进入阅读；`Esc` 关闭。
+- **通用模式**：顶栏搜索框输入书名回车，在新标签打开当前站点的搜索页。纵横、晋江、起点、QQ 阅读、番茄、SF 轻小说、维基文库、ctext 使用各自的搜索入口；其他站点优先复用页面自带的搜索表单，找不到时用 Bing 站内搜索。
+- **目录 / 搜索页**：不自动伪装，保持原站点页面，方便点选章节或查看结果。
+
+已逐页核对过的目录页、详情页和搜索页：晋江目录页，QQ 阅读目录页和详情页，起点书籍页，纵横目录页，SF 轻小说目录页，番茄搜索结果页，晋江、纵横、QQ 阅读搜索页；这些页面均不会进入伪装。
 
 ### 给新站点补一条选择器
 
@@ -79,7 +87,7 @@
 2. 记下正文区域的 `id` 或 `class`（例如 `#content`、`.novelbody`）；
 3. 把它加到 `generic.js` 顶部的 `CANDIDATE_SELECTORS`；
 4. 到 `chrome://extensions` 刷新扩展，回到章节页按 `Alt+M`；
-5. 该站点写入 `genericSites`，之后再打开会自动套用。
+5. 该站点写入 `genericSites`，之后再打开章节页会自动套用。
 
 ## 原理
 

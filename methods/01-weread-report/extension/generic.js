@@ -391,6 +391,8 @@
   function isReadingPage() {
     const title = document.title || '';
     const url = location.href || '';
+    const path = `${location.pathname}${location.search}`;
+    if (/(?:^|\/)(search|soushu|book-search|book-chapter|book-detail|bookbase|search\.php|so|catalog|catalogue|mulu|chapterlist)(?:\/|\.|\?|$)/i.test(path)) return false;
     if (/第\s*[0-9零〇一二三四五六七八九十百千万两]+\s*[章节回卷篇]/.test(title)) return true;
     if (/chapter\s*\d+/i.test(title)) return true;
     if (/(史記|史记|漢書|汉书|后汉书|三国志|资治通鉴|二十四史|维基文库|ctext|中国哲学书电子化计划|古籍|国学|古诗文)/i.test(`${title} ${url}`)) return true;
@@ -415,6 +417,56 @@
     if (!cfg.enabled || !HOST || disabledSites.includes(HOST)) return false;
     if (isChallengePage()) return false;
     return isReadingPage() && hasReadingContent();
+  }
+
+  function findSearchTarget(query) {
+    const q = encodeURIComponent(query);
+    if (/(^|\.)zongheng\.com$/i.test(HOST)) return `https://search.zongheng.com/s?keyword=${q}`;
+    if (/(^|\.)jjwxc\.net$/i.test(HOST)) return `https://www.jjwxc.net/search.php?kw=${q}`;
+    if (/(^|\.)qidian\.com$/i.test(HOST)) return `https://www.qidian.com/search?kw=${q}`;
+    if (/(^|\.)fanqienovel\.com$/i.test(HOST)) return `https://fanqienovel.com/search/${q}`;
+    if (/(^|\.)book\.qq\.com$/i.test(HOST)) return `https://book.qq.com/book-search?keyword=${q}`;
+    if (/(^|\.)sfacg\.com$/i.test(HOST)) return `https://m.sfacg.com/search.html?keyword=${q}`;
+    if (/(^|\.)wikisource\.org$/i.test(HOST)) return `https://zh.wikisource.org/w/index.php?search=${q}`;
+    if (/(^|\.)ctext\.org$/i.test(HOST)) return `https://ctext.org/searchbooks.pl?if=gb&searchu=${q}`;
+
+    for (const input of document.querySelectorAll('input')) {
+      if (input.closest('.moyu01-topbar, .moyu01-search-panel')) continue;
+      if (input.type === 'hidden' || input.type === 'submit' || input.type === 'button') continue;
+      const hint = `${input.type} ${input.name} ${input.id} ${input.className} ${input.placeholder || ''} ${input.getAttribute('aria-label') || ''}`;
+      if (!/search|搜|kw|keyword|key/i.test(hint)) continue;
+      const form = input.closest('form');
+      if (!form) continue;
+      if ((form.method || 'get').toLowerCase() !== 'get') return null;
+      const url = new URL(form.getAttribute('action') || location.href, location.href);
+      const params = new URLSearchParams();
+      const data = new FormData(form);
+      for (const [key, value] of data.entries()) {
+        if (typeof value === 'string') params.append(key, value);
+      }
+      if (input.name) params.set(input.name, query);
+      else params.append('keyword', query);
+      url.search = params.toString();
+      return url.href;
+    }
+
+    if (HOST) return `https://www.bing.com/search?q=${encodeURIComponent(`site:${HOST} ${query}`)}`;
+    return null;
+  }
+
+  function bindSearch() {
+    const input = document.getElementById('moyu01-search-input');
+    if (!input || input.dataset.moyuBound) return;
+    input.dataset.moyuBound = '1';
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || event.isComposing) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const query = input.value.trim();
+      if (!query) return;
+      const target = findSearchTarget(query);
+      if (target) window.open(target, '_blank', 'noopener');
+    });
   }
 
   function render() {
@@ -503,6 +555,7 @@
     if (on) {
       setTitle();
       if (document.body) ensureDom();
+      bindSearch();
       stamp();
     } else {
       setBoss(false);

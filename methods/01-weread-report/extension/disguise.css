@@ -165,8 +165,55 @@ html.moyu01-on .moyu01-topbar {
   font-weight: 600;
 }
 
-.moyu01-topright {
+.moyu01-search {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 248px;
+  max-width: 28vw;
+  padding: 0 11px;
+  height: 32px;
+  box-sizing: border-box;
+  border: 1px solid #e5e7eb;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: #9ca3af;
+  pointer-events: auto;
+  user-select: text;
+}
+
+.moyu01-search-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  color: #9ca3af;
+}
+
+.moyu01-search input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #374151;
+  font: inherit;
+  font-size: 12px;
+  pointer-events: auto;
+  user-select: text;
+}
+
+.moyu01-search input::placeholder { color: #9ca3af; }
+.moyu01-search input::-webkit-search-cancel-button { opacity: 0.55; }
+.moyu01-search:focus-within {
+  border-color: #93c5fd;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+
+.moyu01-topright {
+  margin-left: 0;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -620,3 +667,79 @@ html.moyu01-on.moyu01-dark .moyu01-table th { background: #171a1f; color: #9ca3a
 html.moyu01-on.moyu01-dark .moyu01-table td { border-color: #1f242b; color: #d1d5db; }
 html.moyu01-on.moyu01-dark .moyu01-progress { background: #2a2f37; }
 html.moyu01-on.moyu01-dark .moyu01-phase { color: #9ca3af; }
+
+
+/* ============================================================
+ * 搜索结果面板（微信读书模式按 Enter 搜索时出现）
+ * ============================================================ */
+.moyu01-search-panel {
+  display: none;
+  position: fixed;
+  top: 142px;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--moyu01-doc-width, 760px);
+  max-width: 62vw;
+  box-sizing: border-box;
+  z-index: 2147482997;
+  overflow-y: auto;
+  padding: 22px 26px 40px;
+  border-radius: 2px;
+  background: #ffffff;
+  color: #1f2937;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 12px 32px rgba(15, 23, 42, 0.12);
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+}
+
+html.moyu01-on.moyu01-search-open .moyu01-search-panel { display: block; }
+html.moyu01-on.moyu01-nochrome.moyu01-search-open .moyu01-search-panel { top: 32px; }
+
+.moyu01-search-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.moyu01-search-panel-heading { font-weight: 600; color: #111827; }
+.moyu01-search-query { color: #6b7280; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.moyu01-search-close {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: #6b7280;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+.moyu01-search-close:hover { color: #111827; }
+
+.moyu01-search-list { padding-top: 10px; }
+.moyu01-search-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 11px 4px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #1f2937;
+  text-decoration: none;
+}
+.moyu01-search-item:hover { background: #f8fafc; }
+.moyu01-search-title { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.moyu01-search-meta { flex: 0 0 auto; color: #9ca3af; font-size: 12px; }
+.moyu01-search-empty { padding: 26px 4px; color: #9ca3af; }
+
+html.moyu01-on.moyu01-dark .moyu01-search { border-color: #30363d; background: #111827; color: #9ca3af; }
+html.moyu01-on.moyu01-dark .moyu01-search input { color: #e5e7eb; }
+html.moyu01-on.moyu01-dark .moyu01-search:focus-within { background: #0f172a; border-color: #3b82f6; }
+html.moyu01-on.moyu01-dark .moyu01-search-panel { background: #171a1f; color: #d1d5db; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.35); }
+html.moyu01-on.moyu01-dark .moyu01-search-panel-head { border-bottom-color: rgba(255, 255, 255, 0.1); }
+html.moyu01-on.moyu01-dark .moyu01-search-panel-heading { color: #f3f4f6; }
+html.moyu01-on.moyu01-dark .moyu01-search-close { color: #9ca3af; }
+html.moyu01-on.moyu01-dark .moyu01-search-item { color: #e5e7eb; border-bottom-color: rgba(255, 255, 255, 0.08); }
+html.moyu01-on.moyu01-dark .moyu01-search-item:hover { background: rgba(255, 255, 255, 0.04); }
+html.moyu01-on.moyu01-dark .moyu01-search-meta { color: #9ca3af; }

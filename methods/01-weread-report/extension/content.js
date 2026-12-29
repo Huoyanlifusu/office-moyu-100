@@ -41,6 +41,9 @@
   let reflowTimer = 0;
   let originalTitle = '';
   let originalFavicon = null;
+  let searchPanel = null;
+  let searchOpen = false;
+  let searchSeq = 0;
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const hasChromeStorage = (() => {
@@ -112,6 +115,123 @@
     }
   }
 
+  /* ---------- 文档搜索（微信读书书名搜索） ---------- */
+
+  function ensureSearchPanel() {
+    if (searchPanel && document.body.contains(searchPanel)) return searchPanel;
+    if (!document.body) return null;
+    searchPanel = document.createElement('div');
+    searchPanel.id = 'moyu01-search-panel';
+    searchPanel.className = 'moyu01-search-panel';
+    searchPanel.setAttribute('aria-hidden', 'true');
+    searchPanel.innerHTML =
+      '<div class="moyu01-search-panel-head">' +
+        '<span class="moyu01-search-panel-heading">搜索结果</span>' +
+        '<span class="moyu01-search-query"></span>' +
+        '<button type="button" class="moyu01-search-close" aria-label="关闭搜索">×</button>' +
+      '</div>' +
+      '<div class="moyu01-search-list"></div>';
+    document.body.appendChild(searchPanel);
+    searchPanel.querySelector('.moyu01-search-close').addEventListener('click', closeSearch);
+    return searchPanel;
+  }
+
+  function closeSearch() {
+    searchOpen = false;
+    if (searchPanel) searchPanel.setAttribute('aria-hidden', 'true');
+    root.classList.remove('moyu01-search-open');
+  }
+
+  function setSearchOpen(open) {
+    if (!open) {
+      closeSearch();
+      return;
+    }
+    if (!ensureSearchPanel()) return;
+    searchOpen = true;
+    searchPanel.setAttribute('aria-hidden', 'false');
+    root.classList.add('moyu01-search-open');
+  }
+
+  function renderSearchResults(query, items) {
+    const panel = ensureSearchPanel();
+    if (!panel) return;
+    const list = panel.querySelector('.moyu01-search-list');
+    const queryEl = panel.querySelector('.moyu01-search-query');
+    if (queryEl) queryEl.textContent = query ? `· ${query}` : '';
+    list.textContent = '';
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'moyu01-search-empty';
+      empty.textContent = '未找到匹配内容';
+      list.appendChild(empty);
+      return;
+    }
+    for (const item of items) {
+      const info = item.bookInfo || item;
+      const a = document.createElement('a');
+      a.className = 'moyu01-search-item';
+      a.href = info.readerLink || info.deepLink || '#';
+      a.rel = 'noopener';
+      const title = document.createElement('span');
+      title.className = 'moyu01-search-title';
+      title.textContent = info.title || '未命名文档';
+      const meta = document.createElement('span');
+      meta.className = 'moyu01-search-meta';
+      meta.textContent = info.author || '';
+      a.appendChild(title);
+      a.appendChild(meta);
+      list.appendChild(a);
+    }
+  }
+
+  async function searchWeRead(query) {
+    if (!query) return;
+    const panel = ensureSearchPanel();
+    if (!panel) return;
+    const list = panel.querySelector('.moyu01-search-list');
+    const queryEl = panel.querySelector('.moyu01-search-query');
+    if (queryEl) queryEl.textContent = `· ${query}`;
+    list.textContent = '';
+    const loading = document.createElement('div');
+    loading.className = 'moyu01-search-empty';
+    loading.textContent = '正在搜索…';
+    list.appendChild(loading);
+    setSearchOpen(true);
+
+    const seq = ++searchSeq;
+    try {
+      const response = await fetch(`https://weread.qq.com/web/search/global?keyword=${encodeURIComponent(query)}`, {
+        credentials: 'include',
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      if (seq !== searchSeq) return;
+      const books = Array.isArray(data.books) ? data.books.slice(0, 12) : [];
+      renderSearchResults(query, books);
+    } catch (_) {
+      if (seq !== searchSeq) return;
+      const failed = document.createElement('div');
+      failed.className = 'moyu01-search-empty';
+      failed.textContent = '搜索失败，请稍后重试';
+      list.textContent = '';
+      list.appendChild(failed);
+    }
+  }
+
+  function bindSearch() {
+    const input = document.getElementById('moyu01-search-input');
+    if (!input || input.dataset.moyuBound) return;
+    input.dataset.moyuBound = '1';
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || event.isComposing) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const query = input.value.trim();
+      if (query) searchWeRead(query);
+    });
+  }
+
   /* ---------- 标题 / 图标 / 时间 ---------- */
 
   function setFavicon() {
@@ -142,6 +262,7 @@
   /* ---------- 老板屏 ---------- */
 
   function setBoss(open) {
+    if (open) closeSearch();
     bossOpen = !!open && !!cfg.enabled;
     root.classList.toggle('moyu01-boss-open', bossOpen);
   }
@@ -206,6 +327,7 @@
 
     if (!on) {
       setBoss(false);
+      closeSearch();
       if (originalTitle) document.title = originalTitle;
       restoreFavicon();
     } else {
@@ -222,6 +344,11 @@
   /* ---------- 快捷键 / 失焦 ---------- */
 
   function onKeyDown(event) {
+    if (event.key === 'Escape' && searchOpen) {
+      event.preventDefault();
+      closeSearch();
+      return;
+    }
     if (event.key === 'Escape' && bossOpen) {
       event.preventDefault();
       setBoss(false);
@@ -255,6 +382,8 @@
 
   async function init() {
     ensureDom();
+    ensureSearchPanel();
+    bindSearch();
     cfg = await loadConfig();
     watchStorage();
     window.addEventListener('keydown', onKeyDown, true);
