@@ -16,7 +16,7 @@ html.moyu01-on.moyu01-generic-on body > *:not(.moyu01-topbar):not(.moyu01-sideba
 html.moyu01-on.moyu01-generic-on .moyu01-generic-doc {
   display: block !important;
   position: fixed !important;
-  top: 142px !important;
+  top: 72px !important;
   bottom: 30px !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
