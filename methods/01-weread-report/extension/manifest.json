@@ -59,11 +59,26 @@
       "js": [
         "ui.js",
         "pages.js",
+        "resume.js",
         "generic.js"
       ],
       "css": [
         "disguise.css",
-        "generic.css"
+        "generic.css",
+        "resume.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://weread.qq.com/*"
+      ],
+      "js": [
+        "resume.js",
+        "weread-resume.js"
+      ],
+      "css": [
+        "resume.css"
       ],
       "run_at": "document_idle"
     }

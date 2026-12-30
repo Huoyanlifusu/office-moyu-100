@@ -1,0 +1,53 @@
+/* 办公摸鱼一百法 #01 · 续读按钮 */
+.moyu01-resume-chip {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(380px, calc(100vw - 36px));
+  box-sizing: border-box;
+  padding: 9px 12px 9px 14px;
+  border: 1px solid #dbe3ef;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1f2937;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+  font: 13px/1.4 "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.moyu01-resume-chip:hover {
+  border-color: #93c5fd;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.2);
+}
+
+.moyu01-resume-chip-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.moyu01-resume-chip-close {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #9ca3af;
+  font-size: 16px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.moyu01-resume-chip-close:hover {
+  background: #eef2f7;
+  color: #4b5563;
+}

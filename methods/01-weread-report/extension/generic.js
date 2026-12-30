@@ -23,6 +23,7 @@
   });
   const STORE_KEY = 'moyu01:config';
   const TITLE = '项目周报 - 研发知识库';
+  const PROGRESS_KEY = 'moyu01:progress:sites';
   const FAVICON =
     'data:image/svg+xml,' +
     encodeURIComponent(
@@ -95,6 +96,9 @@
   let bossByBlur = false;
   let originalTitle = '';
   let originalFavicon = null;
+  let currentBookInfo = null;
+  let progressScrollTimer = 0;
+  let lastSiteProgressSignature = '';
   let schemeOriginal;
 
   /* ---------- 存储 ---------- */
@@ -294,6 +298,14 @@
       doc.id = 'moyu01-generic-doc';
       document.body.appendChild(doc);
     }
+    const readerDoc = document.getElementById('moyu01-generic-doc');
+    if (readerDoc && !readerDoc.dataset.moyuScrollBound) {
+      readerDoc.dataset.moyuScrollBound = '1';
+      readerDoc.addEventListener('scroll', () => {
+        clearTimeout(progressScrollTimer);
+        progressScrollTimer = setTimeout(saveCurrentSiteProgress, 180);
+      }, { passive: true });
+    }
     if (window.__moyu01Pages) window.__moyu01Pages.init();
   }
 
@@ -492,6 +504,191 @@
     });
   }
 
+  /* ---------- 阅读进度缓存（按书保存章节和滚动位置） ---------- */
+
+  function readSiteProgress(callback) {
+    if (!hasChromeStorage) {
+      callback({});
+      return;
+    }
+    chrome.storage.local.get({ [PROGRESS_KEY]: {} }, (got) => {
+      const map = got[PROGRESS_KEY];
+      callback(map && typeof map === 'object' ? map : {});
+    });
+  }
+
+  function writeSiteProgress(key, record) {
+    if (!hasChromeStorage || !key) return;
+    chrome.storage.local.get({ [PROGRESS_KEY]: {} }, (got) => {
+      const map = got[PROGRESS_KEY] && typeof got[PROGRESS_KEY] === 'object' ? got[PROGRESS_KEY] : {};
+      map[key] = record;
+      chrome.storage.local.set({ [PROGRESS_KEY]: map });
+    });
+  }
+
+  function keyFromDirectoryLink(href) {
+    if (!href) return null;
+    let url;
+    try {
+      url = new URL(href, location.href);
+    } catch (_) {
+      return null;
+    }
+    const host = url.hostname;
+    const path = url.pathname;
+    const params = new URLSearchParams(url.search);
+    let match;
+    if (/(^|\.)jjwxc\.net$/i.test(host)) {
+      const novelId = params.get('novelid');
+      if (novelId) return `jjwxc:${novelId}`;
+    }
+    if (/(^|\.)zongheng\.com$/i.test(host)) {
+      match = path.match(/^\/(?:detail|book)\/(\d+)/);
+      if (match) return `zongheng:${match[1]}`;
+    }
+    if (/(^|\.)book\.qq\.com$/i.test(host)) {
+      match = path.match(/^\/book-(?:chapter|detail)\/(\d+)/);
+      if (match) return `qq:${match[1]}`;
+    }
+    if (/(^|\.)qidian\.com$/i.test(host)) {
+      match = path.match(/^\/book\/(\d+)/);
+      if (match) return `qidian:${match[1]}`;
+    }
+    if (/(^|\.)sfacg\.com$/i.test(host)) {
+      match = path.match(/^\/i\/(\d+)/);
+      if (match) return `sf:${match[1]}`;
+    }
+    return null;
+  }
+
+  function detectBookInfo(nav) {
+    const host = HOST;
+    const path = location.pathname;
+    const params = new URLSearchParams(location.search);
+    let key = null;
+    let chapter = false;
+    let bookPage = false;
+    let match;
+
+    if (/(^|\.)jjwxc\.net$/i.test(host)) {
+      const novelId = params.get('novelid');
+      if (novelId) {
+        key = `jjwxc:${novelId}`;
+        chapter = params.has('chapterid');
+        bookPage = !chapter;
+      }
+    } else if (/(^|\.)zongheng\.com$/i.test(host)) {
+      match = path.match(/^\/chapter\/(\d+)/);
+      if (match) {
+        key = `zongheng:${match[1]}`;
+        chapter = true;
+      } else {
+        match = path.match(/^\/detail\/(\d+)/);
+        if (match) {
+          key = `zongheng:${match[1]}`;
+          bookPage = true;
+        }
+      }
+    } else if (/(^|\.)book\.qq\.com$/i.test(host)) {
+      match = path.match(/^\/book-(read|chapter|detail)\/(\d+)/);
+      if (match) {
+        key = `qq:${match[2]}`;
+        chapter = match[1] === 'read';
+        bookPage = match[1] !== 'read';
+      }
+    } else if (/(^|\.)qidian\.com$/i.test(host)) {
+      match = path.match(/^\/book\/(\d+)/);
+      if (match) {
+        key = `qidian:${match[1]}`;
+        bookPage = true;
+      } else {
+        match = path.match(/^\/chapter\/(\d+)\//);
+        if (match) {
+          key = `qidian:${match[1]}`;
+          chapter = true;
+        }
+      }
+    } else if (/(^|\.)sfacg\.com$/i.test(host)) {
+      match = path.match(/^\/i\/(\d+)/);
+      if (match) {
+        key = `sf:${match[1]}`;
+        bookPage = true;
+      } else if (/^\/c\//.test(path)) {
+        chapter = true;
+      }
+    }
+
+    if (!key) {
+      const dir = (nav || []).find((item) => (item.text === '目录' || item.text === '回目录') && item.href);
+      key = keyFromDirectoryLink(dir && dir.href);
+      if (key) chapter = isReadingPage();
+    }
+    if (!key && isReadingPage()) {
+      key = `page:${location.href}`;
+      chapter = true;
+    }
+    return { key, chapter, bookPage };
+  }
+
+  function saveCurrentSiteProgress() {
+    if (!hasChromeStorage || !active || !currentBookInfo || !currentBookInfo.key || !currentBookInfo.chapter) return;
+    const doc = document.getElementById('moyu01-generic-doc');
+    if (!doc) return;
+    const record = {
+      url: location.href,
+      title: originalTitle || document.title,
+      scrollTop: Math.round(doc.scrollTop || 0),
+      updated: Date.now(),
+    };
+    const signature = `${currentBookInfo.key}|${record.url}|${record.scrollTop}`;
+    if (signature === lastSiteProgressSignature) return;
+    lastSiteProgressSignature = signature;
+    writeSiteProgress(currentBookInfo.key, record);
+  }
+
+  function finishRenderProgress(info) {
+    if (!info || !info.key || !info.chapter || !hasChromeStorage) return;
+    const doc = document.getElementById('moyu01-generic-doc');
+    if (!doc) return;
+    readSiteProgress((map) => {
+      const saved = map[info.key];
+      if (!saved || saved.url !== location.href) {
+        writeSiteProgress(info.key, {
+          url: location.href,
+          title: originalTitle || document.title,
+          scrollTop: 0,
+          updated: Date.now(),
+        });
+        return;
+      }
+      const scroll = Math.max(0, Number(saved.scrollTop) || 0);
+      if (scroll > 0) {
+        requestAnimationFrame(() => {
+          if (location.href === saved.url) doc.scrollTop = scroll;
+        });
+      }
+      lastSiteProgressSignature = `${info.key}|${location.href}|${Math.round(scroll)}`;
+      writeSiteProgress(info.key, { ...saved, scrollTop: scroll, updated: Date.now() });
+    });
+  }
+
+  function initSiteResume() {
+    if (!hasChromeStorage || !window.__moyu01Resume) return;
+    const info = detectBookInfo();
+    if (!info.key || !info.bookPage) return;
+    readSiteProgress((map) => {
+      const saved = map[info.key];
+      if (!saved || !saved.url || saved.url === location.href) return;
+      window.__moyu01Resume.show({
+        label: '继续上次阅读',
+        title: saved.title || '上次阅读',
+        onClick: () => {
+          location.href = saved.url;
+        },
+      });
+    });
+  }
+
   function render() {
     ensureDom();
     if (!document.body) return false;
@@ -547,6 +744,8 @@
     }
 
     doc.appendChild(fragment);
+    currentBookInfo = detectBookInfo(nav);
+    finishRenderProgress(currentBookInfo);
     return true;
   }
 
@@ -673,6 +872,7 @@
       active = true;
     }
     apply();
+    initSiteResume();
     if (!active) startAutoRetry();
 
     // 仅用于本地 demo / 调试

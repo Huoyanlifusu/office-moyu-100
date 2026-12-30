@@ -25,6 +25,7 @@
   });
   const STORE_KEY = 'moyu01:config';
   const TITLE = '项目周报 - 研发知识库';
+  const PROGRESS_KEY = 'moyu01:progress:weread';
   const FAVICON =
     'data:image/svg+xml,' +
     encodeURIComponent(
@@ -48,6 +49,7 @@
   let searchPanel = null;
   let searchOpen = false;
   let searchSeq = 0;
+  let lastProgressSaved = '';
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const hasChromeStorage = (() => {
@@ -108,6 +110,30 @@
       }
       if (changed) apply();
     });
+  }
+
+  /* ---------- 阅读进度缓存（微信读书章节地址） ---------- */
+
+  function getReaderBookTitle() {
+    const link = document.querySelector('.readerTopBar_title_link');
+    const title = link && link.textContent ? link.textContent.trim() : '';
+    if (title) return title.slice(0, 80);
+    return String(originalTitle || document.title || '微信读书').replace(/\s*-\s*微信读书\s*$/, '').slice(0, 80);
+  }
+
+  function saveReaderProgress() {
+    if (!hasChromeStorage) return;
+    if (!/^https:\/\/weread\.qq\.com\/web\/reader\//.test(location.href)) return;
+    if (location.hash === '#login') return;
+    const record = {
+      url: location.href,
+      title: getReaderBookTitle(),
+      updated: Date.now(),
+    };
+    const signature = `${record.url}|${record.title}`;
+    if (signature === lastProgressSaved) return;
+    lastProgressSaved = signature;
+    chrome.storage.local.set({ [PROGRESS_KEY]: record });
   }
 
   /* ---------- 假文档外壳 ---------- */
@@ -410,6 +436,12 @@
     cfg = await loadConfig();
     watchStorage();
     watchTitle();
+    saveReaderProgress();
+    setInterval(saveReaderProgress, 1500);
+    window.addEventListener('pagehide', saveReaderProgress);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) saveReaderProgress();
+    });
     window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('moyu01:pagechange', closeSearch);
     window.addEventListener('blur', onBlur);
