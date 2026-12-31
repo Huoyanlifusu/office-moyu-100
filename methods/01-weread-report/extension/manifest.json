@@ -74,6 +74,18 @@
         "https://weread.qq.com/*"
       ],
       "js": [
+        "login.js"
+      ],
+      "css": [
+        "login.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://weread.qq.com/*"
+      ],
+      "js": [
         "resume.js",
         "weread-resume.js"
       ],

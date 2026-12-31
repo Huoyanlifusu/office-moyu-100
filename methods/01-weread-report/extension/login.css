@@ -1,0 +1,190 @@
+/* ============================================================
+ * 办公摸鱼一百法 #01 · 微信读书登录界面伪装
+ * 只作用于微信读书的登录遮罩，关闭伪装时整页恢复原样。
+ * 登录页固定使用浅色：深色底会让微信二维码反色，影响扫码识别。
+ * ============================================================ */
+
+html.moyu01-login-on .wr_mask.moyu01-login-mask {
+  --moyu01-login-bg: #eef1f5;
+  --moyu01-login-panel: #ffffff;
+  --moyu01-login-text: #111827;
+  --moyu01-login-muted: #6b7280;
+  --moyu01-login-border: #e5e7eb;
+  inset: 0 !important;
+  z-index: 2147483646 !important;
+  overflow: auto !important;
+  background: var(--moyu01-login-bg) !important;
+}
+
+/* 如果登录弹窗被 content.js 的 .wr_dialog 规则误伤，这里把它放出来 */
+html.moyu01-login-on .wr_dialog:has(.wr_login_modal_wrapper) {
+  display: block !important;
+}
+
+/* 顶部：内部文档平台导航 */
+html.moyu01-login-on .moyu01-login-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 24px;
+  box-sizing: border-box;
+  background: var(--moyu01-login-panel);
+  border-bottom: 1px solid var(--moyu01-login-border);
+  color: var(--moyu01-login-text);
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  pointer-events: none;
+  z-index: 6;
+}
+
+html.moyu01-login-on .moyu01-login-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 0 0 auto;
+}
+
+html.moyu01-login-on .moyu01-login-logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #4f8ef7, #2563eb);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+html.moyu01-login-on .moyu01-login-logo svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+}
+
+html.moyu01-login-on .moyu01-login-brand-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+html.moyu01-login-on .moyu01-login-crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--moyu01-login-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+html.moyu01-login-on .moyu01-login-crumb i {
+  font-style: normal;
+  color: #cbd5e1;
+}
+
+html.moyu01-login-on .moyu01-login-crumb b {
+  color: var(--moyu01-login-text);
+  font-weight: 600;
+}
+
+html.moyu01-login-on .moyu01-login-topright {
+  margin-left: auto;
+  color: var(--moyu01-login-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* 内容：居中排版；标题与登录卡片成组出现 */
+html.moyu01-login-on .wr_mask.moyu01-login-mask > .wr_modal_content_wrapper {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100vh !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  gap: 22px;
+  padding: 88px 24px 44px;
+}
+
+html.moyu01-login-on .moyu01-login-intro {
+  max-width: 440px;
+  text-align: center;
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+  color: var(--moyu01-login-text);
+  pointer-events: none;
+}
+
+html.moyu01-login-on .moyu01-login-kicker {
+  margin-bottom: 9px;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+}
+
+html.moyu01-login-on .moyu01-login-intro h1 {
+  margin: 0;
+  color: var(--moyu01-login-text);
+  font-size: 26px;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+html.moyu01-login-on .moyu01-login-intro p {
+  margin: 9px 0 0;
+  color: var(--moyu01-login-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* 原有的微信登录卡片：只换外观，二维码、关闭按钮与登录逻辑都保留 */
+html.moyu01-login-on .wr_login_modal_wrapper {
+  position: relative !important;
+  width: 280px !important;
+  box-sizing: border-box !important;
+  background: var(--moyu01-login-panel) !important;
+  border: 1px solid var(--moyu01-login-border) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 18px 48px rgba(15, 23, 42, 0.12) !important;
+}
+
+html.moyu01-login-on .wr_login_modal_wrapper::before {
+  content: "扫码登录";
+  position: absolute;
+  top: 22px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--moyu01-login-muted);
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.4px;
+  pointer-events: none;
+}
+
+html.moyu01-login-on .wr_login_modal_close {
+  color: var(--moyu01-login-muted) !important;
+}
+
+html.moyu01-login-on .wr_login_modal_close:hover {
+  color: var(--moyu01-login-text) !important;
+}
+
+html.moyu01-login-on .wr_login_modal_lang {
+  color: var(--moyu01-login-text) !important;
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px !important;
+  line-height: 1.7 !important;
+}
+
+html.moyu01-login-on .wr_login_modal_qr_wrapper {
+  border-radius: 6px;
+}
