@@ -338,3 +338,9 @@ html.moyu01-login-on .wr_dialog.moyu01-login-dialog .login_dialog_weChat_text {
 html.moyu01-login-on .wr_dialog.moyu01-login-dialog .wxlogin-container {
   background: #ffffff !important;
 }
+
+/* 阅读器登录卡片的静态二维码已经接入 getuid / getinfo 轮询；
+ * 微信 iframe 在部分浏览器里会渲染成整块黑底，遮住静态二维码和文案，这里改用静态码。 */
+html.moyu01-login-on .wr_dialog.moyu01-login-dialog .login_dialog_content_quick {
+  display: none !important;
+}
