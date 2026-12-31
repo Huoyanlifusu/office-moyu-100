@@ -4,6 +4,7 @@
  * 启用：在阅读页按 Alt+M。脚本会记住这个站点，下次打开时自动套用。
  * 关闭：再按 Alt+M，同时从记忆里移除该站点。
  * 快捷键沿用 #01：Alt+M 开关、Alt+Q 老板屏、Esc 关闭老板屏。
+ * 已适配站点首页和国学网目录页会改由 portal.js 渲染成可点击的资料库索引。
  */
 (() => {
   'use strict';
@@ -16,6 +17,8 @@
   const IS_GUOXUE = /(^|\.)guoxue\.com$/i.test(HOST);
   const IS_SHIDIAN = /(^|\.)shidianguji\.com$/i.test(HOST);
   const IS_TAIJI = /(^|\.)8bei8\.(com|net)$/i.test(HOST);
+  const HAS_DYNAMIC_PORTAL = /(?:^|\.)(?:shidianguji|fanqienovel)\.com$/i.test(HOST);
+  const portalApi = window.__moyu01Portal || null;
   const DEFAULTS = Object.freeze({
     enabled: true,
     docWidth: 760,
@@ -105,6 +108,7 @@
   let sites = [];
   let disabledSites = [];
   let active = false;
+  let portalActive = false;
   let bossOpen = false;
   let bossByBlur = false;
   let originalTitle = '';
@@ -113,6 +117,9 @@
   let progressScrollTimer = 0;
   let lastSiteProgressSignature = '';
   let schemeOriginal;
+  let portalRefreshTimer = 0;
+  let portalAnchorCount = 0;
+  let initialized = false;
 
   /* ---------- 存储 ---------- */
 
@@ -457,7 +464,11 @@
     const title = document.title || '';
     const url = location.href || '';
     const path = `${location.pathname}${location.search}`;
-    if (IS_GUOXUE) return /^\/book\/[^/]+\/\d+\.html?$/i.test(location.pathname);
+    if (IS_GUOXUE) {
+      if (portalApi && portalApi.isGuoxueListPage(HOST, location.pathname, location.search)) return false;
+      if (/^\/book\/[^/]+\/\d+\.html?$/i.test(location.pathname)) return true;
+      return !!(document.querySelector('#container > .entry'));
+    }
     if (IS_SHIDIAN) return /\/book\/[^/]+\/chapter\//i.test(location.pathname);
     if (IS_TAIJI) return /^\/book\/[^/]+_\d+\.html?$/i.test(location.pathname);
     if (IS_GSW) {
@@ -490,7 +501,13 @@
   function canAutoActivate() {
     if (!cfg.enabled || !HOST || disabledSites.includes(HOST)) return false;
     if (isChallengePage()) return false;
+    if (portalPageInfo()) return true;
     return isReadingPage() && hasReadingContent();
+  }
+
+  function portalPageInfo() {
+    if (!portalApi) return null;
+    return portalApi.detectPage({ allowAny: sites.includes(HOST) });
   }
 
   function findSearchTarget(query) {
@@ -801,9 +818,63 @@
     });
   }
 
+  function renderPortal(info) {
+    const doc = document.getElementById('moyu01-generic-doc');
+    if (!doc || !portalApi) return false;
+    portalActive = false;
+    if (!portalApi.render(doc, info)) return false;
+    portalActive = true;
+    currentBookInfo = null;
+    doc.dataset.moyuMode = 'portal';
+    if (HAS_DYNAMIC_PORTAL) startPortalRefresh();
+    return true;
+  }
+
+  function countSiteAnchors() {
+    let count = 0;
+    for (const anchor of document.querySelectorAll('a[href]')) {
+      if (anchor.closest('.moyu01-topbar, .moyu01-sidebar, .moyu01-dochead, .moyu01-statusbar, .moyu01-boss, .moyu01-generic-doc, .moyu01-fake-page, .moyu01-search-panel')) continue;
+      count += 1;
+    }
+    return count;
+  }
+
+  function stopPortalRefresh() {
+    if (!portalRefreshTimer) return;
+    clearInterval(portalRefreshTimer);
+    portalRefreshTimer = 0;
+  }
+
+  function startPortalRefresh() {
+    stopPortalRefresh();
+    portalAnchorCount = countSiteAnchors();
+    let checks = 0;
+    const timer = setInterval(() => {
+      checks += 1;
+      if (!active || !portalActive || timer !== portalRefreshTimer || checks > 20) {
+        if (timer === portalRefreshTimer) stopPortalRefresh();
+        return;
+      }
+      const info = portalPageInfo();
+      if (!info) return;
+      const count = countSiteAnchors();
+      if (count <= portalAnchorCount) return;
+      const doc = document.getElementById('moyu01-generic-doc');
+      if (!doc || !portalApi) return;
+      if (portalApi.render(doc, info)) {
+        portalAnchorCount = count;
+        doc.dataset.moyuMode = 'portal';
+      }
+    }, 1500);
+    portalRefreshTimer = timer;
+  }
+
   function render() {
     ensureDom();
     if (!document.body) return false;
+    const portalInfo = portalPageInfo();
+    if (portalInfo) return renderPortal(portalInfo);
+    portalActive = false;
     const container = findContent();
     if (!container) return false;
 
@@ -857,6 +928,7 @@
 
     doc.appendChild(fragment);
     currentBookInfo = detectBookInfo(nav);
+    doc.dataset.moyuMode = 'reading';
     finishRenderProgress(currentBookInfo);
     return true;
   }
@@ -958,9 +1030,10 @@
   function startAutoRetry() {
     if (active || !cfg.enabled) return;
     let attempts = 0;
+    const limit = portalPageInfo() ? 60 : 15;
     const timer = setInterval(() => {
       attempts += 1;
-      if (active || !cfg.enabled || attempts > 15) {
+      if (active || !cfg.enabled || attempts > limit) {
         clearInterval(timer);
         return;
       }
@@ -973,6 +1046,8 @@
   }
 
   async function init() {
+    if (initialized) return;
+    initialized = true;
     cfg = await loadState();
     watchStorage();
     watchTitle();
@@ -995,11 +1070,15 @@
       get active() {
         return active;
       },
+      get mode() {
+        return portalActive ? 'portal' : 'reading';
+      },
     };
   }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init, { once: true });
+    setTimeout(init, 1500);
   } else {
     init();
   }

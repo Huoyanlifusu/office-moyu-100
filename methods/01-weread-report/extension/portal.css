@@ -1,0 +1,258 @@
+/* ============================================================
+ * 办公摸鱼一百法 #01 · 通用站点首页 / 目录页伪装
+ * 依赖 disguise.css 与 generic.css 里的文档外壳。
+ * ============================================================ */
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal {
+  display: block !important;
+  max-width: 100% !important;
+  color: #1f2937 !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-hero {
+  margin: 0 0 24px !important;
+  padding: 0 0 20px !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-back {
+  display: inline-block !important;
+  margin: 0 0 16px !important;
+  color: #6b7280 !important;
+  font-size: 12.5px !important;
+  line-height: 1.6 !important;
+  text-decoration: none !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-back::before {
+  content: "← " !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-back:hover {
+  color: #2563eb !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-kicker {
+  margin: 0 0 8px !important;
+  color: #6b7280 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.08em !important;
+  line-height: 1.5 !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-title {
+  margin: 0 0 10px !important;
+  padding: 0 !important;
+  color: #111827 !important;
+  font-size: 30px !important;
+  font-weight: 650 !important;
+  line-height: 1.28 !important;
+  letter-spacing: -0.01em !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-meta {
+  margin: 0 !important;
+  color: #6b7280 !important;
+  font-size: 13px !important;
+  line-height: 1.7 !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-intro {
+  margin: 16px 0 0 !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-intro .moyu01-portal-lead {
+  margin: 0 0 0.7em !important;
+  padding: 0 !important;
+  color: #4b5563 !important;
+  font-size: 14px !important;
+  line-height: 1.85 !important;
+  text-indent: 0 !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-intro .moyu01-portal-lead:last-child {
+  margin-bottom: 0 !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-nav-section {
+  margin: 0 0 22px !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-section-title {
+  margin: 0 0 10px !important;
+  padding: 0 !important;
+  color: #6b7280 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  line-height: 1.5 !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-nav {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 5px 11px !important;
+  border: 1px solid #e1e9f5 !important;
+  border-radius: 6px !important;
+  background: #f7faff !important;
+  color: #2563eb !important;
+  font-size: 12.5px !important;
+  line-height: 1.55 !important;
+  text-decoration: none !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-chip:hover {
+  border-color: #bfdbfe !important;
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-groups {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 18px !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-group {
+  margin: 0 !important;
+  padding: 14px 16px 11px !important;
+  border: 1px solid #e9eef5 !important;
+  border-radius: 9px !important;
+  background: #fbfdff !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-group-head {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  margin: 0 0 7px !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-group-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  color: #111827 !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0 !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-group-title a {
+  color: inherit !important;
+  text-decoration: none !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-group-title a:hover {
+  color: #2563eb !important;
+  text-decoration: underline !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-links {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important;
+  gap: 1px 22px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-links li {
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-links li::before {
+  content: none !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-link {
+  display: block !important;
+  margin: 0 !important;
+  padding: 4px 0 !important;
+  color: #374151 !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  text-align: left !important;
+  text-decoration: none !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-link:hover {
+  color: #2563eb !important;
+  text-decoration: underline !important;
+}
+
+html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal a:focus-visible {
+  outline: 2px solid rgba(37, 99, 235, 0.55) !important;
+  outline-offset: 2px !important;
+}
+
+html.moyu01-on.moyu01-generic-on.moyu01-dark .moyu01-generic-doc .moyu01-portal-hero {
+  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html.moyu01-on.moyu01-generic-on.moyu01-dark .moyu01-generic-doc .moyu01-portal-title {
+  color: #f3f4f6 !important;
+}
+
+html.moyu01-on.moyu01-generic-on.moyu01-dark .moyu01-generic-doc .moyu01-portal-kicker,
+html.moyu01-on.moyu01-generic-on.moyu01-dark .moyu01-generic-doc .moyu01-portal-meta,
+html.moyu01-on.moyu01-generic-on.moyu01-dark .moyu01-generic-doc .moyu01-portal-back,
+html.moyu01-on.moyu01-generic-on.moyu01-dark .moyu01-generic-doc .moyu01-portal-section-title {
+  color: #9ca3af !important;
+}
+
+html.moyu01-on.moyu01-generic-on.moyu01-dark .moyu01-generic-doc .moyu01-portal-intro .moyu01-portal-lead {
+  color: #cbd5e1 !important;
+}
+
+html.moyu01-on.moyu01-generic-on.moyu01-dark .moyu01-generic-doc .moyu01-portal-chip {
+  border-color: rgba(147, 197, 253, 0.22) !important;
+  background: rgba(59, 130, 246, 0.12) !important;
+  color: #93c5fd !important;
+}
+
+html.moyu01-on.moyu01-generic-on.moyu01-dark .moyu01-generic-doc .moyu01-portal-chip:hover {
+  border-color: rgba(147, 197, 253, 0.38) !important;
+  background: rgba(59, 130, 246, 0.18) !important;
+  color: #bfdbfe !important;
+}
+
+html.moyu01-on.moyu01-generic-on.moyu01-dark .moyu01-generic-doc .moyu01-portal-group {
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  background: rgba(255, 255, 255, 0.025) !important;
+}
+
+html.moyu01-on.moyu01-generic-on.moyu01-dark .moyu01-generic-doc .moyu01-portal-group-title {
+  color: #f3f4f6 !important;
+}
+
+html.moyu01-on.moyu01-generic-on.moyu01-dark .moyu01-generic-doc .moyu01-portal-link {
+  color: #cbd5e1 !important;
+}
+
+html.moyu01-on.moyu01-generic-on.moyu01-dark .moyu01-generic-doc .moyu01-portal-link:hover {
+  color: #93c5fd !important;
+}
+
+@media (max-width: 680px) {
+  html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-title {
+    font-size: 26px !important;
+  }
+
+  html.moyu01-on.moyu01-generic-on .moyu01-generic-doc .moyu01-portal-group {
+    padding: 12px 13px 9px !important;
+  }
+}

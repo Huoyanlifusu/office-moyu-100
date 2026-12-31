@@ -3,7 +3,7 @@
   "name": "办公摸鱼一百法 · 微信读书周报伪装",
   "short_name": "摸鱼 #01",
   "version": "0.1.0",
-  "description": "把微信读书网页版与任意史书 / 小说阅读页伪装成项目周报：浅色 / 深色主题、亮度可调、老板键。",
+  "description": "把微信读书网页版与任意史书 / 小说阅读页和站点首页伪装成项目周报：浅色 / 深色主题、亮度可调、老板键。",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -60,11 +60,13 @@
         "ui.js",
         "pages.js",
         "resume.js",
+        "portal.js",
         "generic.js"
       ],
       "css": [
         "disguise.css",
         "generic.css",
+        "portal.css",
         "resume.css"
       ],
       "run_at": "document_idle"
