@@ -55,6 +55,7 @@
     '#booktxt',
     '#booktext',
     '#BookText',
+    '#ChapterBody',
     '#text',
     '.read-content',
     '.chapter-content',
@@ -427,6 +428,8 @@
     const title = document.title || '';
     const url = location.href || '';
     const path = `${location.pathname}${location.search}`;
+    // SF 轻小说（菠萝包）PC 的书页也会命中 /Novel/，这里把书页排除在正文伪装之外。
+    if (/(^|\.)sfacg\.com$/i.test(HOST) && /^\/Novel\/\d+\/?$/i.test(location.pathname)) return false;
     if (/(?:^|\/)(search|soushu|book-search|book-chapter|book-detail|bookbase|search\.php|so|catalog|catalogue|mulu|chapterlist)(?:\/|\.|\?|$)/i.test(path)) return false;
     if (/第\s*[0-9零〇一二三四五六七八九十百千万两]+\s*[章节回卷篇]/.test(title)) return true;
     if (/chapter\s*\d+/i.test(title)) return true;
@@ -557,6 +560,8 @@
     if (/(^|\.)sfacg\.com$/i.test(host)) {
       match = path.match(/^\/i\/(\d+)/);
       if (match) return `sf:${match[1]}`;
+      match = path.match(/^\/Novel\/(\d+)(?:\/|$)/i);
+      if (match) return `sf:${match[1]}`;
     }
     return null;
   }
@@ -609,12 +614,19 @@
         }
       }
     } else if (/(^|\.)sfacg\.com$/i.test(host)) {
-      match = path.match(/^\/i\/(\d+)/);
+      match = path.match(/^\/Novel\/(\d+)(?:\/|$)/i);
       if (match) {
         key = `sf:${match[1]}`;
-        bookPage = true;
-      } else if (/^\/c\//.test(path)) {
-        chapter = true;
+        chapter = /^\/Novel\/\d+\/\d+\/\d+(?:\/|$)/i.test(path);
+        bookPage = !chapter;
+      } else {
+        match = path.match(/^\/i\/(\d+)/);
+        if (match) {
+          key = `sf:${match[1]}`;
+          bookPage = true;
+        } else if (/^\/c\//.test(path)) {
+          chapter = true;
+        }
       }
     }
 
