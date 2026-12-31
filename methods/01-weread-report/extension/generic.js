@@ -12,6 +12,10 @@
   if (location.hostname === 'weread.qq.com') return;
 
   const HOST = location.hostname;
+  const IS_GSW = /(^|\.)(gushiwen\.cn|guwendao\.net)$/i.test(HOST);
+  const IS_GUOXUE = /(^|\.)guoxue\.com$/i.test(HOST);
+  const IS_SHIDIAN = /(^|\.)shidianguji\.com$/i.test(HOST);
+  const IS_TAIJI = /(^|\.)8bei8\.(com|net)$/i.test(HOST);
   const DEFAULTS = Object.freeze({
     enabled: true,
     docWidth: 760,
@@ -76,7 +80,15 @@
     'main',
   ];
 
-  const NAV_WORDS = /^(上一章|下一章|上一页|下一页|上一頁|下一頁|上一节|下一节|上一節|下一節|上一回|下一回|上一卷|下一卷|前一章|后一章|前一卷|后一卷|前卷|后卷|目录|目錄|回目录|回目錄|加入书架|加入书架|加入书签|加入書籤|推荐本书|章节报错|报错|收藏|月票|推荐票)$/;
+  // 不同站点内容结构差异较大，优先用站点自己的正文容器，再走通用候选。
+  const SITE_CONTENT_SELECTORS = [
+    { test: /(^|\.)(gushiwen\.cn|guwendao\.net)$/i, selectors: ['.left'] },
+    { test: /(^|\.)guoxue\.com$/i, selectors: ['#container > .entry'] },
+    { test: /(^|\.)shidianguji\.com$/i, selectors: ['article.chapter-reader'] },
+    { test: /(^|\.)8bei8\.(com|net)$/i, selectors: ['div.zhengwen'] },
+  ];
+
+  const NAV_WORDS = /^(上一篇|下一篇|上一章|下一章|上一页|下一页|上页|下页|上一頁|下一頁|上一节|下一节|上一節|下一節|上一回|下一回|上一卷|下一卷|前一章|后一章|前一卷|后一卷|前卷|后卷|目录|目錄|回目录|回目錄|加入书架|加入书架|加入书签|加入書籤|推荐本书|章节报错|报错|收藏|月票|推荐票)$/;
   const cleanNavText = (text) => String(text || '').replace(/[\s→←▶◀»«<>＜＞›‹]/g, '');
 
   const root = document.documentElement;
@@ -319,6 +331,13 @@
     if (element.getAttribute && element.getAttribute('role') === 'navigation') return true;
     const className = typeof element.className === 'string' ? element.className : '';
     if (className && SKIP_CLASS.test(className)) return true;
+    if (IS_GUOXUE) {
+      if (className && /(?:^|\s)fw(?:\s|$)/.test(className)) return true;
+      const text = element.textContent || '';
+      if (element.tagName === 'H2' && /上一页|下一页|返回/.test(text)) return true;
+      if (element.tagName === 'H3' && /版权声明|版权所有|联系我们/.test(text)) return true;
+    }
+    if (IS_TAIJI && element.closest && element.closest('#chapter')) return true;
     const id = element.id || '';
     if (id && SKIP_CLASS.test(id)) return true;
     return false;
@@ -331,6 +350,10 @@
     }
     if (node.nodeType !== 1) return;
     const element = node;
+    if (IS_GSW) {
+      const style = getComputedStyle(element);
+      if (style.display === 'none' || style.visibility === 'hidden') return;
+    }
     if (shouldSkip(element)) return;
     if (element.tagName === 'BR') {
       parts.push('\n');
@@ -395,6 +418,12 @@
   }
 
   function findContent() {
+    for (const site of SITE_CONTENT_SELECTORS) {
+      if (!site.test.test(HOST)) continue;
+      const preferred = chooseInnermost(collectCandidates(site.selectors));
+      if (preferred && preferred.length >= 300) return preferred.element;
+    }
+
     const named = chooseInnermost(collectCandidates(CANDIDATE_SELECTORS));
     if (named && named.length >= 300) return named.element;
 
@@ -428,6 +457,13 @@
     const title = document.title || '';
     const url = location.href || '';
     const path = `${location.pathname}${location.search}`;
+    if (IS_GUOXUE) return /^\/book\/[^/]+\/\d+\.html?$/i.test(location.pathname);
+    if (IS_SHIDIAN) return /\/book\/[^/]+\/chapter\//i.test(location.pathname);
+    if (IS_TAIJI) return /^\/book\/[^/]+_\d+\.html?$/i.test(location.pathname);
+    if (IS_GSW) {
+      if (/^\/guwen\/book_[a-f0-9]+\.aspx$/i.test(location.pathname)) return false;
+      return !!document.querySelector('.left .sons');
+    }
     // SF 轻小说（菠萝包）PC 的书页也会命中 /Novel/，这里把书页排除在正文伪装之外。
     if (/(^|\.)sfacg\.com$/i.test(HOST) && /^\/Novel\/\d+\/?$/i.test(location.pathname)) return false;
     if (/(?:^|\/)(search|soushu|book-search|book-chapter|book-detail|bookbase|search\.php|so|catalog|catalogue|mulu|chapterlist)(?:\/|\.|\?|$)/i.test(path)) return false;
@@ -448,7 +484,7 @@
 
   function isChallengePage() {
     const body = document.body ? (document.body.innerText || '').slice(0, 2000) : '';
-    return /Checking the security of your connection|Attention researchers|Just a moment|Checking your browser|安全验证|访问验证/.test(`${document.title || ''} ${body}`);
+    return /Checking the security of your connection|Attention researchers|Just a moment|Checking your browser|安全验证|访问验证|滑动验证|请完成以下操作|阿里云ESA/.test(`${document.title || ''} ${body}`);
   }
 
   function canAutoActivate() {
@@ -467,6 +503,7 @@
     if (/(^|\.)sfacg\.com$/i.test(HOST)) return `https://m.sfacg.com/search.html?keyword=${q}`;
     if (/(^|\.)wikisource\.org$/i.test(HOST)) return `https://zh.wikisource.org/w/index.php?search=${q}`;
     if (/(^|\.)ctext\.org$/i.test(HOST)) return `https://ctext.org/searchbooks.pl?if=gb&searchu=${q}`;
+    if (IS_GUOXUE) return `http://guoxue.com/?s=${q}`;
 
     for (const input of document.querySelectorAll('input')) {
       if (input.closest('.moyu01-topbar, .moyu01-search-panel')) continue;
@@ -563,6 +600,39 @@
       match = path.match(/^\/Novel\/(\d+)(?:\/|$)/i);
       if (match) return `sf:${match[1]}`;
     }
+    if (/(^|\.)guoxue\.com$/i.test(host)) {
+      const book = params.get('book');
+      if (book) return `guoxue:${book}`;
+      match = path.match(/^\/book\/([^/]+)\//);
+      if (match) return `guoxue:${match[1]}`;
+    }
+    if (/(^|\.)shidianguji\.com$/i.test(host)) {
+      match = path.match(/\/(?:[a-z]{2}\/)?book\/([^/]+)(?:\/chapter\/|$)/i);
+      if (match) return `shidian:${match[1]}`;
+    }
+    if (/(^|\.)(gushiwen\.cn|guwendao\.net)$/i.test(host)) {
+      match = path.match(/^\/guwen\/book_([a-f0-9]+)\.aspx$/i);
+      if (match) return `gsw:${match[1]}`;
+    }
+    if (/(^|\.)8bei8\.(com|net)$/i.test(host)) {
+      match = path.match(/^\/book\/([^/]+?)(?:_\d+)?\.html?$/i);
+      if (match) return `taiji:${match[1]}`;
+    }
+    return null;
+  }
+
+  function guoxueSlugFromChapterLinks() {
+    if (!IS_GUOXUE) return null;
+    for (const link of document.querySelectorAll('a[href*="/book/"]')) {
+      let url;
+      try {
+        url = new URL(link.getAttribute('href') || '', location.href);
+      } catch (_) {
+        continue;
+      }
+      const match = url.pathname.match(/^\/book\/([^/]+)\/\d+\.html?$/i);
+      if (match) return match[1];
+    }
     return null;
   }
 
@@ -627,6 +697,36 @@
         } else if (/^\/c\//.test(path)) {
           chapter = true;
         }
+      }
+    } else if (/(^|\.)guoxue\.com$/i.test(host)) {
+      match = path.match(/^\/book\/([^/]+)\/\d+\.html?$/i);
+      if (match) {
+        key = `guoxue:${match[1]}`;
+        chapter = true;
+      } else if (params.get('book')) {
+        const slug = guoxueSlugFromChapterLinks() || params.get('book');
+        key = `guoxue:${slug}`;
+        bookPage = true;
+      }
+    } else if (/(^|\.)shidianguji\.com$/i.test(host)) {
+      match = path.match(/\/(?:[a-z]{2}\/)?book\/([^/]+)(?:\/chapter\/([^/]+))?/i);
+      if (match) {
+        key = `shidian:${match[1]}`;
+        chapter = !!match[2];
+        bookPage = !chapter;
+      }
+    } else if (/(^|\.)(gushiwen\.cn|guwendao\.net)$/i.test(host)) {
+      match = path.match(/^\/guwen\/book_([a-f0-9]+)\.aspx$/i);
+      if (match) {
+        key = `gsw:${match[1]}`;
+        bookPage = true;
+      }
+    } else if (/(^|\.)8bei8\.(com|net)$/i.test(host)) {
+      match = path.match(/^\/book\/([^/]+?)(?:_(\d+))?\.html?$/i);
+      if (match) {
+        key = `taiji:${match[1]}`;
+        chapter = !!match[2];
+        bookPage = !chapter;
       }
     }
 
