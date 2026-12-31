@@ -73,6 +73,25 @@
     },
     {
       "matches": [
+        "https://weread.qq.com/"
+      ],
+      "js": [
+        "ui.js",
+        "pages.js",
+        "resume.js",
+        "portal.js",
+        "generic.js"
+      ],
+      "css": [
+        "disguise.css",
+        "generic.css",
+        "portal.css",
+        "resume.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
         "https://weread.qq.com/*"
       ],
       "js": [

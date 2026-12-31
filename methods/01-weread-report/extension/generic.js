@@ -10,14 +10,15 @@
   'use strict';
 
   if (window.top !== window.self) return;
-  if (location.hostname === 'weread.qq.com') return;
+  const IS_WEREAD_PAGE = /(^|\.)weread\.qq\.com$/i.test(location.hostname);
+  if (IS_WEREAD_PAGE && location.pathname !== '/') return;
 
   const HOST = location.hostname;
   const IS_GSW = /(^|\.)(gushiwen\.cn|guwendao\.net)$/i.test(HOST);
   const IS_GUOXUE = /(^|\.)guoxue\.com$/i.test(HOST);
   const IS_SHIDIAN = /(^|\.)shidianguji\.com$/i.test(HOST);
   const IS_TAIJI = /(^|\.)8bei8\.(com|net)$/i.test(HOST);
-  const HAS_DYNAMIC_PORTAL = /(?:^|\.)(?:shidianguji|fanqienovel)\.com$/i.test(HOST);
+  const HAS_DYNAMIC_PORTAL = /(?:^|\.)(?:shidianguji|fanqienovel|weread\.qq)\.com$/i.test(HOST);
   const portalApi = window.__moyu01Portal || null;
   const DEFAULTS = Object.freeze({
     enabled: true,
@@ -252,6 +253,7 @@
   }
 
   function setTitle() {
+    if (root.classList.contains('moyu01-login-on')) return;
     if (!originalTitle) originalTitle = document.title;
     document.title = window.__moyu01PageTitle || TITLE;
   }
@@ -265,6 +267,7 @@
     if (!title || title.dataset.moyuWatch) return;
     title.dataset.moyuWatch = '1';
     new MutationObserver(() => {
+      if (root.classList.contains('moyu01-login-on')) return;
       const target = window.__moyu01PageTitle || TITLE;
       if (active && cfg.enabled && document.title !== target) document.title = target;
     }).observe(title, { childList: true, characterData: true, subtree: true });
@@ -521,6 +524,7 @@
     if (/(^|\.)wikisource\.org$/i.test(HOST)) return `https://zh.wikisource.org/w/index.php?search=${q}`;
     if (/(^|\.)ctext\.org$/i.test(HOST)) return `https://ctext.org/searchbooks.pl?if=gb&searchu=${q}`;
     if (IS_GUOXUE) return `http://guoxue.com/?s=${q}`;
+    if (IS_WEREAD_PAGE) return `https://www.bing.com/search?q=${encodeURIComponent(`site:weread.qq.com ${query}`)}`;
 
     for (const input of document.querySelectorAll('input')) {
       if (input.closest('.moyu01-topbar, .moyu01-search-panel')) continue;
@@ -1054,6 +1058,12 @@
     window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('blur', onBlur);
     window.addEventListener('focus', onFocus);
+    if (IS_WEREAD_PAGE) {
+      const route = location.pathname;
+      setInterval(() => {
+        if (location.pathname !== route) location.reload();
+      }, 1200);
+    }
     setInterval(stamp, 60 * 1000);
     if (canAutoActivate() && render()) {
       active = true;

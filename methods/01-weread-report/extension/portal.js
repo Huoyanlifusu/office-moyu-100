@@ -25,6 +25,7 @@
     /^(?:www\.)?8bei8\.(?:com|net)$/i,
     /^(?:[a-z0-9-]+\.)*wikisource\.org$/i,
     /^(?:www\.)?ctext\.org$/i,
+    /^weread\.qq\.com$/i,
   ];
 
   const PORTAL_ROOTS = [
@@ -46,6 +47,7 @@
     { test: /8bei8\.(com|net)$/i, selectors: ['body'] },
     { test: /guoxue\.com$/i, selectors: ['#wrapper'] },
     { test: /(?:^|\.)(?:xbiquge|biquge|bqg)/i, selectors: ['body'] },
+    { test: /weread\.qq\.com$/i, selectors: ['.wr_index_page_content_wrapper'] },
   ];
 
   const GUOXUE_NAV = [
@@ -179,6 +181,10 @@
     { test: /^m\.sfacg\.com$/i, selector: '.book_Content_title' },
     { test: /(^|\.)(gushiwen\.cn|guwendao\.net)$/i, selector: '.sons > .title' },
     { test: /(^|\.)xbiquge\./i, selector: '.phb_title' },
+    {
+      test: /weread\.qq\.com$/i,
+      selector: '.wr_index_page_top_section_header_title_lang, .wr_index_page_rank_list_title, .wr_index_page_category_list_title_lang',
+    },
   ];
 
   const CHAPTER_PATH = /^\/book\/[^/]+\/\d+\.html?$/i;
@@ -720,6 +726,14 @@
     const root = selectPortalRoot(host);
     if (!root) return null;
     const nav = collectSiteNav(host);
+    if (/weread\.qq\.com$/i.test(host)) {
+      const login = Array.from(document.querySelectorAll('.wr_index_page_top_section_header_action_link')).find((anchor) => {
+        if (!/^登录$/i.test(linkLabel(anchor))) return false;
+        const style = getComputedStyle(anchor);
+        return style.display !== 'none' && style.visibility !== 'hidden' && anchor.getClientRects().length > 0;
+      });
+      if (login) nav.unshift({ label: '登录', click: () => login.click() });
+    }
     const groups = collectGenericGroups(root, host, nav);
     if (!groups.length && !nav.length) return null;
     return {
@@ -1018,7 +1032,19 @@
       const chips = createEl('div', 'moyu01-portal-nav');
       for (const item of data.nav) {
         const chip = createEl('a', 'moyu01-portal-chip', truncate(item.label, 30));
-        chip.href = item.href;
+        if (item.href) {
+          chip.href = item.href;
+        } else if (typeof item.click === 'function') {
+          chip.href = '#';
+          chip.addEventListener('click', (event) => {
+            event.preventDefault();
+            try {
+              item.click();
+            } catch (_) {
+              /* ignore */
+            }
+          });
+        }
         if (item.label.length > 30) chip.title = item.label;
         chips.appendChild(chip);
       }
